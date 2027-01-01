@@ -5,14 +5,14 @@ import { CONTACT_EMAIL } from "@/lib/site-config";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "ToolOrbit Privacy Policy explaining browser-local file processing, local storage preferences, hosting logs, and future optional advertising disclosures.",
+    "ToolOrbit Privacy Policy explaining browser-local file processing, Cloudflare Web Analytics for aggregate traffic and performance measurement, and disabled future advertising.",
   alternates: {
     canonical: "/privacy-policy",
   },
   openGraph: {
     title: "Privacy Policy | ToolOrbit",
     description:
-      "How ToolOrbit handles data locally in your browser and distinguishes active behavior from future advertising or analytics.",
+      "How ToolOrbit processes tool inputs locally in your browser, uses Cloudflare Web Analytics for traffic and performance metrics, and keeps advertising disabled.",
     url: "/privacy-policy",
   },
 };
@@ -75,25 +75,42 @@ export default function PrivacyPolicyPage() {
 
         <section className="space-y-2">
           <h2 className="text-lg font-semibold text-foreground">
-            3. Standard Static Hosting &amp; Network Logs
+            3. Currently Active: Cloudflare Web Analytics &amp; Hosting Logs
           </h2>
           <p>
-            When you visit any website, the static hosting and CDN provider
-            (such as Cloudflare Pages) processes standard HTTP request metadata,
-            which may include your IP address, requested URL, timestamp, and
-            user-agent header, to deliver assets reliably and mitigate abuse.
+            ToolOrbit uses <strong>Cloudflare Web Analytics</strong> (enabled
+            and injected automatically through Cloudflare Pages) to measure
+            aggregate website traffic, page views, referrer trends, and Core Web
+            Vitals performance. Cloudflare Web Analytics is designed to operate
+            without setting tracking cookies or collecting personal cross-site
+            profiles.
+          </p>
+          <p>
+            <strong>Clear separation from your files:</strong> Cloudflare Web
+            Analytics only observes aggregate page-visit and performance
+            telemetry. Files, PDFs, images, text snippets, passwords, and
+            calculator inputs processed inside ToolOrbit tools stay local to
+            your browser and are never transmitted to Cloudflare Web Analytics.
+          </p>
+          <p>
+            In addition, when you visit the website, Cloudflare Pages processes
+            standard HTTP request metadata (such as IP address, requested URL,
+            timestamp, and user-agent header) strictly for static asset
+            delivery, network reliability, and abuse mitigation.
           </p>
         </section>
 
         <section className="space-y-2">
           <h2 className="text-lg font-semibold text-foreground">
-            4. Future Advertising &amp; Analytics Integrations (Not Yet Active)
+            4. Future Advertising &amp; Optional Integrations (Disabled)
           </h2>
           <p>
-            At present, ToolOrbit serves <strong>no live advertisements</strong>{" "}
-            and loads <strong>no third-party ad scripts</strong>. Advertisement
-            slots remain disabled and hidden. If Google AdSense or privacy-aware
-            analytics are enabled in a future release to fund free hosting:
+            At present, <strong>Google AdSense</strong> and{" "}
+            <strong>Google Analytics</strong> remain{" "}
+            <strong>disabled</strong>. ToolOrbit serves no live
+            advertisements, loads no advertising scripts, and keeps all
+            advertisement containers hidden. If advertising is enabled in a
+            future release to fund free hosting:
           </p>
           <ul className="list-disc space-y-1.5 pl-5">
             <li>
@@ -108,8 +125,7 @@ export default function PrivacyPolicyPage() {
             </li>
             <li>
               This policy will be updated with specific vendor links and opt-out
-              instructions prior to activating any advertising or analytics
-              integration.
+              instructions prior to activating any advertising integration.
             </li>
           </ul>
         </section>
