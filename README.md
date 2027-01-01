@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ToolOrbit
 
-## Getting Started
+**All your everyday tools in one orbit.**
 
-First, run the development server:
+ToolOrbit is a fast, free, privacy-first suite of 20 browser-local online utilities built with Next.js (static export), TypeScript, Tailwind CSS, and shadcn/ui. All file processing and calculations run directly in the user's browser with zero server uploads and zero registration.
+
+## Included Tools (20 Total)
+
+- **PDF Tools** (`pdf-lib`, `pdfjs-dist`, `jszip`): Merge PDF, Split PDF, JPG to PDF, Rotate PDF, PDF Page Extractor
+- **Image Tools** (HTML5 Canvas, `jszip`): Image Compressor, Image Resizer, JPG to PNG, PNG to JPG, WebP Converter
+- **Calculators**: Age Calculator, Percentage Calculator, BMI Calculator, Discount Calculator, Unit Converter
+- **General Tools**: Word Counter, Text Case Converter, JSON Formatter, Secure Password Generator (Web Crypto API), QR Code Generator (`qrcode`)
+
+## Local Development
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Build & Static Export Verification
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run lint
+npm run build
+```
 
-## Learn More
+`npm run build` outputs a fully static site into the `out/` directory (`output: "export"`, `images: { unoptimized: true }`).
 
-To learn more about Next.js, take a look at the following resources:
+## Environment Variables
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Copy `.env.example` to `.env.local` for local testing or configure these in Cloudflare Pages:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Variable | Required | Purpose |
+| :--- | :--- | :--- |
+| `NEXT_PUBLIC_SITE_URL` | Yes (production) | Canonical base URL used for `metadataBase`, `sitemap.xml`, and `robots.txt` (no trailing slash). |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Recommended | Public contact email displayed on `/contact`, `/privacy-policy`, and `/terms-of-service`. |
+| `NEXT_PUBLIC_ADSENSE_ENABLED` | Optional (`false`) | Keep `"false"` until Google AdSense is approved and consent tooling is configured. |
+| `NEXT_PUBLIC_ADSENSE_PUBLISHER_ID` | Optional | Verified `ca-pub-...` publisher ID (unused while `NEXT_PUBLIC_ADSENSE_ENABLED=false`). |
 
-## Deploy on Vercel
+## Cloudflare Pages Deployment Settings
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Deploy the static `out/` directory on **Cloudflare Pages** (Free tier):
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Framework preset**: `Next.js (Static HTML Export)` (or `None`)
+- **Build command**: `npm run build`
+- **Build output directory**: `out`
+- **Node.js version**: `20` or `24` (`NODE_VERSION=20` or `24` in Environment Variables)
+- **Root directory**: `/`
+- **Headers**: Included automatically via `public/_headers` (copied into `out/_headers` during `npm run build`)
+
+### Pre-Launch Checklist
+
+1. Set `NEXT_PUBLIC_SITE_URL` to your final domain (e.g. `https://toolorbit.example`) in Cloudflare Pages Environment Variables.
+2. Set `NEXT_PUBLIC_CONTACT_EMAIL` and review `/privacy-policy` and `/terms-of-service` (add governing jurisdiction if required).
+3. Keep `NEXT_PUBLIC_ADSENSE_ENABLED=false` until your site is live, approved for AdSense, and paired with any required regional consent mechanism.
