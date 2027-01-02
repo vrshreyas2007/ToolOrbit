@@ -66,6 +66,9 @@ export const metadata: Metadata = {
       "21 fast, privacy-first browser utilities for PDFs, images, calculators, QR codes, and everyday tasks.",
     images: ["/og-image.png"],
   },
+  other: {
+    "google-adsense-account": "ca-pub-4537972770527532",
+  },
 };
 
 export default function RootLayout({
