@@ -2,53 +2,53 @@ import type { ToolSeoContentData } from "@/lib/tool-content-types";
 
 export const TOOL_CONTENT_B: Record<string, ToolSeoContentData> = {
   "image-compressor": {
-    seoTitle: "Free Browser Image Compressor for JPG, PNG & WebP",
+    seoTitle: "Compress Image to Exact KB Size (20KB, 50KB, 100KB+)",
     seoDescription:
-      "Compress JPG, PNG, and WebP images locally in your browser with live quality and size controls. No server uploads, watermarks, or account required.",
+      "Compress JPG, PNG, and WebP images in your browser using manual quality or target file-size presets (20 KB, 50 KB, 100 KB, 200 KB, 500 KB, or custom KB).",
     overview:
-      "ToolOrbit's Image Compressor shrinks JPG, PNG, and WebP files directly on your device using the HTML5 Canvas API. Instead of uploading photos to a remote server, your browser decodes each image in memory, re-encodes it at your chosen quality and format, and updates file-size savings in real time. Batch-processed images can be saved one by one or bundled locally into a single ZIP archive.",
+      "ToolOrbit's Image Compressor reduces JPG, PNG, and WebP file sizes locally inside your browser using HTML5 Canvas. Choose Manual Quality for direct slider control, or switch to Target File Size (20 KB, 50 KB, 100 KB, 200 KB, 500 KB, or a custom KB limit) to automatically balance encoding quality and—when needed—proportional dimensions to meet form or upload limits without leaving your device.",
     howToSteps: [
-      "Drop or select up to 20 JPG, PNG, or WebP images (30 MB maximum per file) into the dropzone.",
-      "Adjust the Compression Quality slider between 10% and 100%, and select Keep Original, JPEG, or WebP as the output format.",
-      "Review each card's live dimensions and percentage size reduction, then download individual files or click Download All (.zip).",
+      "Drop or select up to 20 JPG, PNG, or WebP images (30 MB maximum per file).",
+      "Choose Manual Quality (10%–100% slider) or Target File Size (pick 20 KB, 50 KB, 100 KB, 200 KB, 500 KB, or enter a custom KB limit) and select Keep Original, JPEG, or WebP.",
+      "Review each file's resulting size, percentage saved, and output dimensions, then download individually or click Download All (.zip).",
     ],
     examples: [
       {
-        title: "Optimize a product photo for a web store",
-        input: "camera-product.jpg (2.8 MB, 2400×1600 px), Quality set to 80%, Output Format: WebP",
-        output: "camera-product-compressed.webp (approx. 380 KB, 2400×1600 px) ready for faster page loads",
+        title: "Compress a passport or application photo under 50 KB",
+        input: "portrait-photo.jpg (1.4 MB, 1800×2400 px), Target File Size: 50 KB, Format: JPEG",
+        output: "portrait-photo-compressed.jpg (under 50 KB, with quality and dimensions adjusted automatically)",
       },
       {
-        title: "Shrink a large UI screenshot saved as PNG",
-        input: "dashboard-capture.png (1.9 MB, 1920×1080 px), Output Format switched from Keep Original to WebP at 85%",
-        output: "dashboard-capture-compressed.webp (significantly smaller than lossless PNG while keeping crisp UI text)",
+        title: "Meet a 100 KB portal limit for a product photo or screenshot",
+        input: "product-shot.png (2.2 MB, 1920×1080 px), Target File Size: 100 KB, Format: WebP",
+        output: "product-shot-compressed.webp (under 100 KB while preserving full or high resolution)",
       },
     ],
     assumptions: [
-      "Supports JPG/JPEG, PNG, and WebP inputs up to 30 MB per file and 20 files per batch.",
-      "PNG output from HTML5 Canvas is lossless, so the quality slider only reduces file size when exporting to JPEG or WebP.",
-      "Transparent pixels are preserved in PNG and WebP outputs, whereas exporting to JPEG fills transparency with a solid white background.",
+      "Supports JPG/JPEG, PNG, and WebP inputs up to 30 MB per file (20 files per batch), with custom target sizes from 1 KB to 30,720 KB.",
+      "In Target File Size mode, the compressor first optimizes quality at your original resolution and only scales dimensions proportionally if quality alone cannot reach the target.",
+      "PNG output from HTML5 Canvas is lossless, so switching to JPEG or WebP is strongly recommended when targeting small KB limits.",
     ],
     limitations: [
+      "Extremely small custom targets (such as 1 KB–5 KB on high-detail photos) may be unachievable without shrinking below the 32 px practical floor; when a target cannot be met, the closest achievable result is shown with a clear notice.",
       "EXIF, IPTC, and color-profile metadata are stripped when the browser re-encodes an image through HTML5 Canvas.",
-      "Ultra-high-resolution images (over 10,000 px on a side or heavy multi-file batches) can hit browser Canvas memory limits on low-RAM devices.",
-      "Already heavily compressed JPEGs may show little size reduction—or slightly increase in bytes—if set to 95%–100% quality.",
+      "Already heavily compressed JPEGs may show little size reduction—or slightly increase in bytes—if Manual Quality is set to 95%–100%.",
     ],
     faqs: [
       {
-        question: "Why didn't my PNG file get much smaller with Keep Original selected?",
+        question: "How does Target File Size mode keep my image looking sharp?",
         answer:
-          "Browser Canvas exports PNG as a lossless format, so the quality slider does not apply lossy compression to PNG files. Switch the Output Format to WebP or JPEG to see substantial file-size savings.",
+          "It searches for the highest encoding quality that fits inside your KB limit at full original dimensions first. Only when quality reduction alone cannot reach the target does it proportionally scale down width and height.",
       },
       {
-        question: "What quality setting works best for everyday web images?",
+        question: "Why couldn't a PNG image reach 20 KB or 50 KB with Keep Original selected?",
         answer:
-          "Around 75% to 85% usually gives a strong balance between smaller file sizes and clean visual detail for JPEG and WebP exports. You can drag the slider and compare the preview before downloading.",
+          "Browser Canvas exports PNG as a lossless format, so it cannot apply lossy compression to shrink bytes. Switching the Output Format to JPEG or WebP lets the compressor meet tight KB limits at much larger dimensions.",
       },
       {
         question: "Are my photos uploaded to ToolOrbit servers during compression?",
         answer:
-          "No. All decoding, Canvas rendering, and ZIP packaging happen inside your browser tab, and nothing leaves your device.",
+          "No. All decoding, binary-search quality optimization, Canvas resizing, and ZIP packaging run locally inside your browser tab.",
       },
     ],
     relatedSlugs: ["image-resizer", "webp-converter", "jpg-to-pdf"],

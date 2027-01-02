@@ -22,6 +22,21 @@ export interface ProcessedImageResult {
   outputSize: number;
 }
 
+export interface TargetSizeCompressionOptions {
+  outputMime: ImageOutputMime;
+  targetBytes: number;
+  backgroundColor?: string;
+}
+
+export interface TargetSizeCompressionResult extends ProcessedImageResult {
+  originalWidth: number;
+  originalHeight: number;
+  targetBytes: number;
+  targetAchieved: boolean;
+  wasResized: boolean;
+  qualityUsed?: number;
+}
+
 export interface FileValidationOptions {
   allowedMimes?: readonly string[];
   maxFileSize?: number;
@@ -227,14 +242,14 @@ export async function loadImageFromFile(file: File): Promise<HTMLImageElement> {
 }
 
 /**
- * Renders an image File onto an HTML5 <canvas> and exports a new Blob locally.
+ * Renders an already-decoded HTMLImageElement onto an HTML5 <canvas> and exports a Blob.
  */
-export async function processImage(
-  file: File,
+async function encodeDecodedImage(
+  image: HTMLImageElement,
+  originalName: string,
+  originalSize: number,
   options: ProcessImageOptions
 ): Promise<ProcessedImageResult> {
-  const image = await loadImageFromFile(file);
-
   const targetWidth = Math.round(options.width ?? image.naturalWidth);
   const targetHeight = Math.round(options.height ?? image.naturalHeight);
 
@@ -282,7 +297,7 @@ export async function processImage(
           if (!result) {
             reject(
               new Error(
-                `Browser failed to encode "${file.name}" as ${getMimeLabel(options.outputMime)}.`
+                `Browser failed to encode "${originalName}" as ${getMimeLabel(options.outputMime)}.`
               )
             );
             return;
@@ -298,13 +313,191 @@ export async function processImage(
       blob,
       width: targetWidth,
       height: targetHeight,
-      originalSize: file.size,
+      originalSize,
       outputSize: blob.size,
     };
   } finally {
     canvas.width = 0;
     canvas.height = 0;
   }
+}
+
+/**
+ * Renders an image File onto an HTML5 <canvas> and exports a new Blob locally.
+ */
+export async function processImage(
+  file: File,
+  options: ProcessImageOptions
+): Promise<ProcessedImageResult> {
+  const image = await loadImageFromFile(file);
+  return encodeDecodedImage(image, file.name, file.size, options);
+}
+
+/**
+ * Automatically adjusts quality and, if needed, proportional dimensions so the
+ * encoded image fits within targetBytes while preserving as much visual quality
+ * as practical.
+ */
+export async function compressImageToTargetSize(
+  file: File,
+  options: TargetSizeCompressionOptions
+): Promise<TargetSizeCompressionResult> {
+  if (!Number.isFinite(options.targetBytes) || options.targetBytes < 1024) {
+    throw new Error("Target file size must be at least 1 KB.");
+  }
+
+  const image = await loadImageFromFile(file);
+  const origW = image.naturalWidth;
+  const origH = image.naturalHeight;
+  const isLossless = options.outputMime === "image/png";
+
+  const encode = (width: number, height: number, quality?: number) =>
+    encodeDecodedImage(image, file.name, file.size, {
+      outputMime: options.outputMime,
+      width,
+      height,
+      quality,
+      backgroundColor: options.backgroundColor,
+    });
+
+  // 1. Try at full original dimensions first.
+  const highQuality = isLossless ? undefined : 0.92;
+  let bestCandidate = await encode(origW, origH, highQuality);
+  let bestQuality = highQuality;
+
+  if (bestCandidate.outputSize <= options.targetBytes) {
+    return {
+      ...bestCandidate,
+      originalWidth: origW,
+      originalHeight: origH,
+      targetBytes: options.targetBytes,
+      targetAchieved: true,
+      wasResized: false,
+      qualityUsed: bestQuality,
+    };
+  }
+
+  // 2. For lossy formats, binary-search quality at full dimensions before scaling down.
+  const minQualityBeforeResize = 0.25;
+  if (!isLossless) {
+    const lowQualityCheck = await encode(origW, origH, minQualityBeforeResize);
+    if (lowQualityCheck.outputSize < bestCandidate.outputSize) {
+      bestCandidate = lowQualityCheck;
+      bestQuality = minQualityBeforeResize;
+    }
+
+    if (lowQualityCheck.outputSize <= options.targetBytes) {
+      let low = minQualityBeforeResize;
+      let high = 0.92;
+      let winning = lowQualityCheck;
+      let winningQ = minQualityBeforeResize;
+
+      for (let i = 0; i < 7; i += 1) {
+        const mid = Number(((low + high) / 2).toFixed(3));
+        const attempt = await encode(origW, origH, mid);
+        if (attempt.outputSize <= options.targetBytes) {
+          winning = attempt;
+          winningQ = mid;
+          low = mid;
+        } else {
+          high = mid;
+        }
+      }
+
+      return {
+        ...winning,
+        originalWidth: origW,
+        originalHeight: origH,
+        targetBytes: options.targetBytes,
+        targetAchieved: true,
+        wasResized: false,
+        qualityUsed: winningQ,
+      };
+    }
+  }
+
+  // 3. Quality alone was not enough: binary-search proportional scale (min 32px longest side or original if smaller).
+  const longestOrig = Math.max(origW, origH);
+  const minScale = Math.min(1, 32 / longestOrig);
+  const scaleQuality = isLossless ? undefined : 0.72;
+
+  let lowScale = minScale;
+  let highScale = 0.95;
+  let bestScaledHit: ProcessedImageResult | null = null;
+  let bestScaledQuality = scaleQuality;
+
+  for (let i = 0; i < 7; i += 1) {
+    const midScale = (lowScale + highScale) / 2;
+    const w = Math.max(1, Math.round(origW * midScale));
+    const h = Math.max(1, Math.round(origH * midScale));
+    const attempt = await encode(w, h, scaleQuality);
+
+    if (attempt.outputSize < bestCandidate.outputSize) {
+      bestCandidate = attempt;
+      bestQuality = scaleQuality;
+    }
+
+    if (attempt.outputSize <= options.targetBytes) {
+      bestScaledHit = attempt;
+      lowScale = midScale;
+    } else {
+      highScale = midScale;
+    }
+  }
+
+  if (bestScaledHit) {
+    // Refine quality upward at the winning dimensions for extra sharpness.
+    if (!isLossless) {
+      let qLow = 0.72;
+      let qHigh = 0.92;
+      for (let i = 0; i < 4; i += 1) {
+        const qMid = Number(((qLow + qHigh) / 2).toFixed(3));
+        const attempt = await encode(
+          bestScaledHit.width,
+          bestScaledHit.height,
+          qMid
+        );
+        if (attempt.outputSize <= options.targetBytes) {
+          bestScaledHit = attempt;
+          bestScaledQuality = qMid;
+          qLow = qMid;
+        } else {
+          qHigh = qMid;
+        }
+      }
+    }
+
+    return {
+      ...bestScaledHit,
+      originalWidth: origW,
+      originalHeight: origH,
+      targetBytes: options.targetBytes,
+      targetAchieved: true,
+      wasResized:
+        bestScaledHit.width !== origW || bestScaledHit.height !== origH,
+      qualityUsed: bestScaledQuality,
+    };
+  }
+
+  // 4. Final fallback at minimum practical scale and minimum lossy quality.
+  const minW = Math.max(1, Math.round(origW * minScale));
+  const minH = Math.max(1, Math.round(origH * minScale));
+  const finalQuality = isLossless ? undefined : 0.12;
+  const fallback = await encode(minW, minH, finalQuality);
+  if (fallback.outputSize < bestCandidate.outputSize) {
+    bestCandidate = fallback;
+    bestQuality = finalQuality;
+  }
+
+  return {
+    ...bestCandidate,
+    originalWidth: origW,
+    originalHeight: origH,
+    targetBytes: options.targetBytes,
+    targetAchieved: bestCandidate.outputSize <= options.targetBytes,
+    wasResized: bestCandidate.width !== origW || bestCandidate.height !== origH,
+    qualityUsed: bestQuality,
+  };
 }
 
 /**
