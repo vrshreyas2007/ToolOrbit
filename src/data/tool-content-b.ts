@@ -59,9 +59,9 @@ export const TOOL_CONTENT_B: Record<string, ToolSeoContentData> = {
   },
 
   "image-resizer": {
-    seoTitle: "Image Resizer — Resize by Exact Pixels, Presets & Percentage",
+    seoTitle: "Image Resizer Online — Resize by Pixels or %",
     seoDescription:
-      "Resize JPG, PNG, WebP, GIF, and BMP images locally with exact pixel inputs, aspect ratio lock, common dimension presets, and 25%–150% scaling in your browser.",
+      "Resize JPG, PNG and WebP images online with exact dimensions, percentage presets and aspect ratio lock. Free browser-based resizing, no uploads.",
     overview:
       "ToolOrbit's Image Resizer scales images to exact pixel dimensions, common dimension presets, or percentage presets locally using HTML5 Canvas high-quality resampling. As you adjust width, height, aspect-ratio lock, or output format, the browser renders an updated preview and reports the resulting file size right away. Everything stays inside your browser memory without uploading source artwork or photos.",
     howToSteps: [
@@ -275,9 +275,9 @@ export const TOOL_CONTENT_B: Record<string, ToolSeoContentData> = {
   },
 
   "merge-pdf": {
-    seoTitle: "Merge PDF Online — Combine & Reorder PDFs With Custom Filename",
+    seoTitle: "Merge PDF Online — Combine PDF Files Free",
     seoDescription:
-      "Merge PDF online directly in your browser using pdf-lib. Preview page counts, reorder PDF documents, enter a custom output filename, and download privately.",
+      "Combine multiple PDFs into one file, preview page counts, reorder documents and download your merged PDF. Free, private browser processing.",
     overview:
       "ToolOrbit's Merge PDF Online tool joins multiple PDF documents into a single file directly inside your browser using `pdf-lib`. Each file is parsed locally in memory so you can verify page counts, reorder documents from top to bottom, set a custom output filename, and export a combined PDF without sending contracts, invoices, or personal records to any server.",
     howToSteps: [
@@ -385,9 +385,9 @@ export const TOOL_CONTENT_B: Record<string, ToolSeoContentData> = {
   },
 
   "jpg-to-pdf": {
-    seoTitle: "JPG to PDF Converter — Page Sizes, Orientation & Margins",
+    seoTitle: "JPG to PDF Converter — Free & No Uploads",
     seoDescription:
-      "Convert JPG and PNG images into a multi-page PDF locally in your browser. Reorder images, pick A4, Letter, or Fit sizing, choose None, Small, or Normal margins, and download.",
+      "Convert JPG or PNG images to PDF. Reorder photos, choose A4 or Letter page size, orientation and margins, then download. Free, no uploads.",
     overview:
       "ToolOrbit's JPG to PDF converter turns one or more JPG or PNG images into a clean, print-ready PDF directly in your browser using `pdf-lib` (with HTML5 Canvas fallback if an image needs JPEG normalization). You can reorder images, select A4, Letter, or Fit to Image page sizing, switch Portrait or Landscape orientation, pick None, Small, or Normal page margins, and download without uploading files.",
     howToSteps: [
@@ -548,9 +548,9 @@ export const TOOL_CONTENT_B: Record<string, ToolSeoContentData> = {
   },
 
   "compress-pdf": {
-    seoTitle: "Compress PDF Online — Reduce PDF Size Locally in Your Browser",
+    seoTitle: "Compress PDF Online — Reduce PDF Size Free",
     seoDescription:
-      "Compress PDF files locally in your browser with 3 compression levels. Optimize embedded JPEG images while keeping searchable text and structure, plus optional page rasterization.",
+      "Reduce PDF file size with three compression levels. Optimize images and keep searchable text by default. Free browser-based PDF compression.",
     overview:
       "ToolOrbit's Compress PDF tool shrinks oversized PDFs directly inside your browser without uploading sensitive documents. Choose from three compression levels (Light, Recommended, or Strong) to recompress embedded JPEG image streams in place while preserving selectable text, fonts, links, and document structure—or enable the optional page rasterization fallback when scanned or graphics-heavy PDFs need deeper reduction.",
     howToSteps: [

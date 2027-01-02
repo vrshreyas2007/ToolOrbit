@@ -54,6 +54,14 @@ export async function generateMetadata({
       title: `${title} | ${SITE_NAME}`,
       description,
       url: canonicalPath,
+      siteName: SITE_NAME,
+      images: ["/og-image.png"],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | ${SITE_NAME}`,
+      description,
+      images: ["/og-image.png"],
     },
   };
 }

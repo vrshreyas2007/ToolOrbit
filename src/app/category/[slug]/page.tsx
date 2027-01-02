@@ -45,6 +45,14 @@ export async function generateMetadata({
       title: `${category.name} | ToolOrbit`,
       description: category.longDescription,
       url: `/category/${category.slug}`,
+      siteName: "ToolOrbit",
+      images: ["/og-image.png"],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${category.name} | ToolOrbit`,
+      description: category.longDescription,
+      images: ["/og-image.png"],
     },
   };
 }

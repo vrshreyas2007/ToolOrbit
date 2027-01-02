@@ -113,9 +113,9 @@ export const TOOL_CONTENT_A: Record<string, ToolSeoContentData> = {
   },
 
   "json-formatter": {
-    seoTitle: "JSON Formatter Online — Format, Validate & Minify JSON",
+    seoTitle: "JSON Formatter Online — Validate & Minify",
     seoDescription:
-      "Free JSON Formatter Online to validate syntax, pretty-print with 2 or 4 spaces, minify payloads, and sort keys locally with line-and-column error reporting.",
+      "Format, validate, minify and sort JSON in your browser. Choose 2- or 4-space indentation and find syntax errors by line and column. Free, no sign-up.",
     overview:
       "ToolOrbit's JSON Formatter Online validates raw JSON against strict RFC 8259 rules, formats payloads with 2-space or 4-space indentation, minifies output for compact transport, and optionally sorts object keys alphabetically. When syntax fails, it pinpoints the exact parse error with line and column coordinates. Because parsing runs completely inside your browser, API responses, tokens, and config files stay private.",
     howToSteps: [
@@ -238,9 +238,9 @@ export const TOOL_CONTENT_A: Record<string, ToolSeoContentData> = {
   },
 
   "qr-code-generator": {
-    seoTitle: "QR Code Generator — Custom Colors, Size, Error Correction & SVG",
+    seoTitle: "Free QR Code Generator — PNG & SVG",
     seoDescription:
-      "Free QR Code Generator for URLs, Wi-Fi networks, emails, or text in your browser. Customize foreground/background colors, size, error correction, and export PNG or SVG.",
+      "Create QR codes for links, text, email and Wi-Fi. Customize colors, size and error correction, then download PNG or SVG. Free, no sign-up.",
     overview:
       "ToolOrbit's QR Code Generator encodes URLs, Wi-Fi credentials, mailto links, or plain text into scannable QR codes with customizable PNG export size (256px, 512px, or 1024px), four ISO error correction levels (L, M, Q, H), and foreground/background hex colors. Live previews update as you type, and you can export raster PNG images or scalable SVG vectors. Everything runs locally in your browser so private links and Wi-Fi passwords stay on your device.",
     howToSteps: [
