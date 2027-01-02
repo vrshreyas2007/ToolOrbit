@@ -7,6 +7,27 @@ export interface SplitPdfOutput {
 
 export type PdfPageSizeOption = "a4" | "letter" | "fit";
 export type PdfOrientationOption = "portrait" | "landscape";
+export type PdfMarginOption = "none" | "small" | "normal";
+export type PdfCompressionLevel = "lossless" | "balanced" | "maximum";
+
+export interface PdfCompressionResult {
+  bytes: Uint8Array;
+  originalSize: number;
+  compressedSize: number;
+  savingsPercent: number;
+  level: PdfCompressionLevel;
+  textPreserved: boolean;
+  rasterized: boolean;
+  alreadyCompact: boolean;
+  recompressedImagesCount: number;
+  pageCount: number;
+}
+
+const MARGIN_POINTS: Record<PdfMarginOption, number> = {
+  none: 0,
+  small: 24,
+  normal: 48,
+};
 
 function normalizeErrorMessage(error: unknown, fallback: string): string {
   if (error instanceof Error && error.message.trim().length > 0) {
@@ -348,7 +369,8 @@ async function convertImageToJpegBytes(file: File): Promise<Uint8Array> {
 export async function imagesToPdf(
   files: File[],
   pageSize: PdfPageSizeOption,
-  orientation: PdfOrientationOption
+  orientation: PdfOrientationOption,
+  marginMode: PdfMarginOption = "small"
 ): Promise<Uint8Array> {
   if (files.length === 0) {
     throw new Error("Add at least one JPG or PNG image to convert.");
@@ -417,9 +439,9 @@ export async function imagesToPdf(
         : [baseSize[0], baseSize[1]];
 
     const page = doc.addPage([pageWidth, pageHeight]);
-    const margin = 24;
-    const maxWidth = pageWidth - margin * 2;
-    const maxHeight = pageHeight - margin * 2;
+    const margin = MARGIN_POINTS[marginMode] ?? 24;
+    const maxWidth = Math.max(1, pageWidth - margin * 2);
+    const maxHeight = Math.max(1, pageHeight - margin * 2);
     const scale = Math.min(maxWidth / imgWidth, maxHeight / imgHeight);
     const drawWidth = imgWidth * scale;
     const drawHeight = imgHeight * scale;
@@ -504,4 +526,265 @@ export async function bundleZip(items: SplitPdfOutput[]): Promise<Blob> {
   }
 
   return zip.generateAsync({ type: "blob" });
+}
+
+async function recompressJpegBytes(
+  jpegBytes: Uint8Array,
+  maxSide: number,
+  quality: number
+): Promise<{ bytes: Uint8Array; width: number; height: number } | null> {
+  const blob = new Blob([new Uint8Array(jpegBytes).buffer], {
+    type: "image/jpeg",
+  });
+  const objectUrl = URL.createObjectURL(blob);
+
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const element = new Image();
+      element.onload = () => resolve(element);
+      element.onerror = () =>
+        reject(new Error("Embedded JPEG stream could not be decoded."));
+      element.src = objectUrl;
+    });
+
+    const naturalWidth = img.naturalWidth || img.width;
+    const naturalHeight = img.naturalHeight || img.height;
+    if (naturalWidth <= 0 || naturalHeight <= 0) {
+      return null;
+    }
+
+    const longestSide = Math.max(naturalWidth, naturalHeight);
+    const scale = longestSide > maxSide ? maxSide / longestSide : 1;
+    const targetWidth = Math.max(1, Math.round(naturalWidth * scale));
+    const targetHeight = Math.max(1, Math.round(naturalHeight * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = targetWidth;
+    canvas.height = targetHeight;
+
+    try {
+      const context = canvas.getContext("2d");
+      if (!context) {
+        return null;
+      }
+
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, targetWidth, targetHeight);
+      context.drawImage(img, 0, 0, targetWidth, targetHeight);
+
+      const encodedBlob = await new Promise<Blob | null>((resolve) => {
+        canvas.toBlob(resolve, "image/jpeg", quality);
+      });
+      if (!encodedBlob) {
+        return null;
+      }
+
+      return {
+        bytes: new Uint8Array(await encodedBlob.arrayBuffer()),
+        width: targetWidth,
+        height: targetHeight,
+      };
+    } finally {
+      canvas.width = 0;
+      canvas.height = 0;
+    }
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+async function rasterizePdfToCompactBytes(
+  file: File,
+  level: Exclude<PdfCompressionLevel, "lossless">
+): Promise<Uint8Array> {
+  const pdfjs = await import("pdfjs-dist");
+  pdfjs.GlobalWorkerOptions.workerSrc = "/pdf.worker.min.mjs";
+
+  const { PDFDocument } = await import("pdf-lib");
+  const data = new Uint8Array(await file.arrayBuffer());
+  const loadingTask = pdfjs.getDocument({ data });
+  const pdf = await loadingTask.promise;
+
+  const scale = level === "maximum" ? 1.05 : 1.35;
+  const quality = level === "maximum" ? 0.52 : 0.72;
+
+  try {
+    const rasterDoc = await PDFDocument.create();
+
+    for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+      const page = await pdf.getPage(pageNumber);
+      try {
+        const baseViewport = page.getViewport({ scale: 1 });
+        const viewport = page.getViewport({ scale });
+
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.max(1, Math.floor(viewport.width));
+        canvas.height = Math.max(1, Math.floor(viewport.height));
+
+        try {
+          const context = canvas.getContext("2d");
+          if (!context) {
+            throw new Error("Unable to initialize 2D canvas context.");
+          }
+          context.fillStyle = "#ffffff";
+          context.fillRect(0, 0, canvas.width, canvas.height);
+
+          await page.render({ canvas, viewport }).promise;
+
+          const jpegBlob = await new Promise<Blob | null>((resolve) => {
+            canvas.toBlob(resolve, "image/jpeg", quality);
+          });
+          if (!jpegBlob) {
+            throw new Error(`Failed to encode page ${pageNumber} as JPEG.`);
+          }
+
+          const jpegBytes = new Uint8Array(await jpegBlob.arrayBuffer());
+          const embedded = await rasterDoc.embedJpg(jpegBytes);
+          const pageWidth = Math.max(1, baseViewport.width);
+          const pageHeight = Math.max(1, baseViewport.height);
+          const outPage = rasterDoc.addPage([pageWidth, pageHeight]);
+          outPage.drawImage(embedded, {
+            x: 0,
+            y: 0,
+            width: pageWidth,
+            height: pageHeight,
+          });
+        } finally {
+          canvas.width = 0;
+          canvas.height = 0;
+        }
+      } finally {
+        page.cleanup();
+      }
+    }
+
+    return rasterDoc.save({ useObjectStreams: true, addDefaultPage: false });
+  } finally {
+    await pdf.cleanup();
+    await loadingTask.destroy();
+  }
+}
+
+export async function compressPdf(
+  file: File,
+  options: { level: PdfCompressionLevel; allowRasterFallback?: boolean }
+): Promise<PdfCompressionResult> {
+  const doc = await loadPdfDocument(file);
+  const pageCount = doc.getPageCount();
+  const { level, allowRasterFallback = false } = options;
+
+  let recompressedImagesCount = 0;
+
+  if (level !== "lossless") {
+    const { PDFName, PDFNumber, PDFRawStream } = await import("pdf-lib");
+    const quality = level === "maximum" ? 0.45 : 0.68;
+    const maxSide = level === "maximum" ? 1200 : 1600;
+
+    const imageSubtype = PDFName.of("Image");
+    const dctFilter = PDFName.of("DCTDecode");
+    const subtypeKey = PDFName.of("Subtype");
+    const filterKey = PDFName.of("Filter");
+    const imageMaskKey = PDFName.of("ImageMask");
+    const widthKey = PDFName.of("Width");
+    const heightKey = PDFName.of("Height");
+    const lengthKey = PDFName.of("Length");
+    const bitsPerComponentKey = PDFName.of("BitsPerComponent");
+    const colorSpaceKey = PDFName.of("ColorSpace");
+    const decodeKey = PDFName.of("Decode");
+    const deviceRgb = PDFName.of("DeviceRGB");
+
+    const indirectObjects = doc.context.enumerateIndirectObjects();
+
+    for (const [ref, obj] of indirectObjects) {
+      if (!(obj instanceof PDFRawStream)) continue;
+
+      const subtype = obj.dict.lookup(subtypeKey);
+      const filter = obj.dict.lookup(filterKey);
+      const imageMask = obj.dict.lookup(imageMaskKey);
+
+      if (subtype !== imageSubtype || filter !== dctFilter || imageMask) {
+        continue;
+      }
+
+      const oldBytes = obj.getContents();
+      if (oldBytes.length === 0) continue;
+
+      try {
+        const recompressed = await recompressJpegBytes(
+          oldBytes,
+          maxSide,
+          quality
+        );
+        if (
+          !recompressed ||
+          recompressed.bytes.length === 0 ||
+          recompressed.bytes.length >= oldBytes.length
+        ) {
+          continue;
+        }
+
+        const newDict = obj.dict.clone(doc.context);
+        newDict.set(widthKey, PDFNumber.of(recompressed.width));
+        newDict.set(heightKey, PDFNumber.of(recompressed.height));
+        newDict.set(lengthKey, PDFNumber.of(recompressed.bytes.length));
+        newDict.set(bitsPerComponentKey, PDFNumber.of(8));
+
+        const existingColorSpace = newDict.lookup(colorSpaceKey);
+        if (existingColorSpace && existingColorSpace !== deviceRgb) {
+          newDict.set(colorSpaceKey, deviceRgb);
+          newDict.delete(decodeKey);
+        }
+
+        const newStream = PDFRawStream.of(newDict, recompressed.bytes);
+        doc.context.assign(ref, newStream);
+        recompressedImagesCount += 1;
+      } catch {
+        // Skip embedded streams that cannot be decoded safely in the browser
+      }
+    }
+  }
+
+  let outputBytes = await doc.save({
+    useObjectStreams: true,
+    addDefaultPage: false,
+  });
+  let textPreserved = true;
+  let rasterized = false;
+
+  const originalSize = file.size;
+  const inPlaceSavingsRatio =
+    originalSize > 0 ? (originalSize - outputBytes.length) / originalSize : 0;
+
+  if (
+    level !== "lossless" &&
+    allowRasterFallback &&
+    (outputBytes.length >= originalSize || inPlaceSavingsRatio < 0.05)
+  ) {
+    const rasterBytes = await rasterizePdfToCompactBytes(file, level);
+    if (rasterBytes.length < outputBytes.length) {
+      outputBytes = rasterBytes;
+      textPreserved = false;
+      rasterized = true;
+    }
+  }
+
+  const compressedSize = outputBytes.length;
+  const alreadyCompact = compressedSize >= originalSize;
+  const savingsPercent =
+    alreadyCompact || originalSize === 0
+      ? 0
+      : ((originalSize - compressedSize) / originalSize) * 100;
+
+  return {
+    bytes: outputBytes,
+    originalSize,
+    compressedSize,
+    savingsPercent,
+    level,
+    textPreserved,
+    rasterized,
+    alreadyCompact,
+    recompressedImagesCount,
+    pageCount,
+  };
 }

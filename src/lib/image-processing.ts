@@ -24,6 +24,7 @@ export interface ProcessedImageResult {
 
 export interface TargetSizeCompressionOptions {
   outputMime: ImageOutputMime;
+  /** Maximum target file size in exact bytes (minimum 1,000 bytes). */
   targetBytes: number;
   backgroundColor?: string;
 }
@@ -31,6 +32,7 @@ export interface TargetSizeCompressionOptions {
 export interface TargetSizeCompressionResult extends ProcessedImageResult {
   originalWidth: number;
   originalHeight: number;
+  /** Exact maximum target limit in bytes that compression targeted. */
   targetBytes: number;
   targetAchieved: boolean;
   wasResized: boolean;
@@ -335,17 +337,21 @@ export async function processImage(
 
 /**
  * Automatically adjusts quality and, if needed, proportional dimensions so the
- * encoded image fits within targetBytes while preserving as much visual quality
- * as practical.
+ * encoded image fits within the exact maximum `targetBytes` limit (1,000 bytes
+ * minimum, supporting both SI KB = 1,000 B and binary KiB = 1,024 B) while
+ * preserving as much visual quality as practical.
  */
 export async function compressImageToTargetSize(
   file: File,
   options: TargetSizeCompressionOptions
 ): Promise<TargetSizeCompressionResult> {
-  if (!Number.isFinite(options.targetBytes) || options.targetBytes < 1024) {
-    throw new Error("Target file size must be at least 1 KB.");
+  if (!Number.isFinite(options.targetBytes) || options.targetBytes < 1000) {
+    throw new Error(
+      "Maximum target file size must be at least 1,000 bytes (1 KB)."
+    );
   }
 
+  const targetBytes = Math.floor(options.targetBytes);
   const image = await loadImageFromFile(file);
   const origW = image.naturalWidth;
   const origH = image.naturalHeight;
@@ -365,12 +371,12 @@ export async function compressImageToTargetSize(
   let bestCandidate = await encode(origW, origH, highQuality);
   let bestQuality = highQuality;
 
-  if (bestCandidate.outputSize <= options.targetBytes) {
+  if (bestCandidate.outputSize <= targetBytes) {
     return {
       ...bestCandidate,
       originalWidth: origW,
       originalHeight: origH,
-      targetBytes: options.targetBytes,
+      targetBytes,
       targetAchieved: true,
       wasResized: false,
       qualityUsed: bestQuality,
@@ -386,7 +392,7 @@ export async function compressImageToTargetSize(
       bestQuality = minQualityBeforeResize;
     }
 
-    if (lowQualityCheck.outputSize <= options.targetBytes) {
+    if (lowQualityCheck.outputSize <= targetBytes) {
       let low = minQualityBeforeResize;
       let high = 0.92;
       let winning = lowQualityCheck;
@@ -395,7 +401,7 @@ export async function compressImageToTargetSize(
       for (let i = 0; i < 7; i += 1) {
         const mid = Number(((low + high) / 2).toFixed(3));
         const attempt = await encode(origW, origH, mid);
-        if (attempt.outputSize <= options.targetBytes) {
+        if (attempt.outputSize <= targetBytes) {
           winning = attempt;
           winningQ = mid;
           low = mid;
@@ -408,7 +414,7 @@ export async function compressImageToTargetSize(
         ...winning,
         originalWidth: origW,
         originalHeight: origH,
-        targetBytes: options.targetBytes,
+        targetBytes,
         targetAchieved: true,
         wasResized: false,
         qualityUsed: winningQ,
@@ -437,7 +443,7 @@ export async function compressImageToTargetSize(
       bestQuality = scaleQuality;
     }
 
-    if (attempt.outputSize <= options.targetBytes) {
+    if (attempt.outputSize <= targetBytes) {
       bestScaledHit = attempt;
       lowScale = midScale;
     } else {
@@ -457,7 +463,7 @@ export async function compressImageToTargetSize(
           bestScaledHit.height,
           qMid
         );
-        if (attempt.outputSize <= options.targetBytes) {
+        if (attempt.outputSize <= targetBytes) {
           bestScaledHit = attempt;
           bestScaledQuality = qMid;
           qLow = qMid;
@@ -471,7 +477,7 @@ export async function compressImageToTargetSize(
       ...bestScaledHit,
       originalWidth: origW,
       originalHeight: origH,
-      targetBytes: options.targetBytes,
+      targetBytes,
       targetAchieved: true,
       wasResized:
         bestScaledHit.width !== origW || bestScaledHit.height !== origH,
@@ -493,8 +499,8 @@ export async function compressImageToTargetSize(
     ...bestCandidate,
     originalWidth: origW,
     originalHeight: origH,
-    targetBytes: options.targetBytes,
-    targetAchieved: bestCandidate.outputSize <= options.targetBytes,
+    targetBytes,
+    targetAchieved: bestCandidate.outputSize <= targetBytes,
     wasResized: bestCandidate.width !== origW || bestCandidate.height !== origH,
     qualityUsed: bestQuality,
   };

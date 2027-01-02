@@ -22,12 +22,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { PdfDropzone } from "@/components/tools/pdf/PdfDropzone";
-import {
-  downloadBlob,
-  formatBytes,
-  stripExtension,
-} from "@/lib/browser-utils";
+import { downloadBlob, formatBytes } from "@/lib/browser-utils";
 import {
   mergePdfs,
   pdfBytesToBlob,
@@ -47,12 +44,24 @@ interface MergedResult {
   fileCount: number;
 }
 
+const DEFAULT_OUTPUT_FILENAME = "merged-document.pdf";
+
+function normalizePdfFilename(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return DEFAULT_OUTPUT_FILENAME;
+  return trimmed.toLowerCase().endsWith(".pdf") ? trimmed : `${trimmed}.pdf`;
+}
+
 export function MergePdfTool() {
   const [items, setItems] = React.useState<QueuedPdf[]>([]);
+  const [outputFilename, setOutputFilename] = React.useState(
+    DEFAULT_OUTPUT_FILENAME
+  );
   const [isReadingFiles, setIsReadingFiles] = React.useState(false);
   const [isMerging, setIsMerging] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [result, setResult] = React.useState<MergedResult | null>(null);
+  const filenameInputId = React.useId();
 
   const totalPages = React.useMemo(
     () => items.reduce((sum, item) => sum + item.pageCount, 0),
@@ -118,6 +127,7 @@ export function MergePdfTool() {
 
   function handleReset() {
     setItems([]);
+    setOutputFilename(DEFAULT_OUTPUT_FILENAME);
     setResult(null);
     setError(null);
     setIsReadingFiles(false);
@@ -136,8 +146,7 @@ export function MergePdfTool() {
     try {
       const mergedBytes = await mergePdfs(items.map((item) => item.file));
       const blob = pdfBytesToBlob(mergedBytes);
-      const baseName = stripExtension(items[0].file.name) || "merged";
-      const filename = `${baseName}-merged.pdf`;
+      const filename = normalizePdfFilename(outputFilename);
 
       setResult({
         blob,
@@ -297,6 +306,31 @@ export function MergePdfTool() {
                   </li>
                 ))}
               </ul>
+
+              <div className="space-y-2 rounded-xl border border-border bg-muted/20 p-4">
+                <label
+                  htmlFor={filenameInputId}
+                  className="block text-sm font-medium text-foreground"
+                >
+                  Output Filename
+                </label>
+                <Input
+                  id={filenameInputId}
+                  type="text"
+                  value={outputFilename}
+                  disabled={isMerging}
+                  onChange={(event) => {
+                    setOutputFilename(event.target.value);
+                    setResult(null);
+                  }}
+                  placeholder={DEFAULT_OUTPUT_FILENAME}
+                  className="bg-background font-mono"
+                />
+                <p className="text-xs text-muted-foreground">
+                  The <code>.pdf</code> extension is added automatically if
+                  omitted.
+                </p>
+              </div>
 
               <div className="flex flex-wrap items-center gap-3 pt-1">
                 <Button

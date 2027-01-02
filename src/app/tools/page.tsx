@@ -3,16 +3,16 @@ import Link from "next/link";
 import { ToolsDirectoryClient } from "@/components/tools/ToolsDirectoryClient";
 
 export const metadata: Metadata = {
-  title: "All 20 Browser Tools",
+  title: "All 21 Browser Tools",
   description:
-    "Browse all 20 free browser-local PDF, image, calculator, and general utility tools on ToolOrbit. No sign-up required.",
+    "Browse all 21 free browser-local PDF, image, calculator, QR code, and general utility tools on ToolOrbit. No sign-up required.",
   alternates: {
     canonical: "/tools",
   },
   openGraph: {
-    title: "All 20 Browser Tools | ToolOrbit",
+    title: "All 21 Browser Tools | ToolOrbit",
     description:
-      "Browse all 20 free browser-local PDF, image, calculator, and general utility tools on ToolOrbit.",
+      "Browse all 21 free browser-local PDF, image, calculator, QR code, and general utility tools on ToolOrbit.",
     url: "/tools",
   },
 };
@@ -37,7 +37,7 @@ export default function AllToolsPage() {
           All Tools
         </h1>
         <p className="mt-2 text-base text-muted-foreground">
-          Explore all 20 browser-local utilities across PDF tools, image
+          Explore all 21 browser-local utilities across PDF tools, image
           converters, calculators, and everyday developer or writing tools.
         </p>
       </div>

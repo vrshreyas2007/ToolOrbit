@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Cpu, Lock, ShieldCheck, Wrench } from "lucide-react";
+import { ToolOrbitMark } from "@/components/layout/BrandLogo";
 import { Button } from "@/components/ui/button";
 import { CATEGORIES } from "@/data/categories";
 
@@ -39,7 +40,7 @@ export default function AboutPage() {
       </h1>
       <p className="mt-3 text-base leading-relaxed text-muted-foreground">
         ToolOrbit (&ldquo;All your everyday tools in one orbit.&rdquo;) is a
-        collection of 20 focused browser utilities across PDF processing, image
+        collection of 21 focused browser utilities across PDF processing, image
         conversion, everyday calculators, and text/developer formatting.
       </p>
 
@@ -110,9 +111,38 @@ export default function AboutPage() {
           </ul>
         </section>
 
+        <section className="rounded-xl border border-border bg-card p-6 space-y-4">
+          <h2 className="text-lg font-semibold text-foreground">
+            Brand Identity
+          </h2>
+          <p className="text-sm">
+            The ToolOrbit symbol pairs an orbital arc and calibrated satellite
+            node around a central hub in primary blue (<code>#2563EB</code>) for
+            clarity across light and dark interfaces.
+          </p>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div className="flex items-center gap-3 rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-slate-900">
+              <span className="size-8 shrink-0">
+                <ToolOrbitMark />
+              </span>
+              <span className="text-base font-bold tracking-tight">
+                ToolOrbit
+              </span>
+            </div>
+            <div className="flex items-center gap-3 rounded-lg border border-slate-800 bg-slate-950 px-4 py-3 text-slate-50">
+              <span className="size-8 shrink-0">
+                <ToolOrbitMark />
+              </span>
+              <span className="text-base font-bold tracking-tight">
+                ToolOrbit
+              </span>
+            </div>
+          </div>
+        </section>
+
         <div className="pt-2 flex flex-wrap gap-3">
           <Button asChild>
-            <Link href="/tools">Browse All 20 Tools</Link>
+            <Link href="/tools">Browse All 21 Tools</Link>
           </Button>
           <Button variant="outline" asChild>
             <Link href="/privacy-policy">Read Privacy Policy</Link>

@@ -38,11 +38,25 @@ import {
 } from "@/lib/image-processing";
 
 type CompressionMode = "manual" | "target";
+type SizeUnit = "KB" | "KiB";
 type CompressorFormatOption = "original" | "image/jpeg" | "image/webp";
 
-const TARGET_PRESETS_KB = [20, 50, 100, 200, 500] as const;
-const MIN_TARGET_KB = 1;
-const MAX_TARGET_KB = 30720; // 30 MB
+const TARGET_PRESETS = [20, 50, 100, 200, 500] as const;
+const MIN_TARGET_VALUE = 1;
+const MAX_TARGET_VALUE = 30720; // 30,720 KB / 30,720 KiB (30 MiB)
+
+const SIZE_UNIT_MULTIPLIER: Record<SizeUnit, number> = {
+  KB: 1000,
+  KiB: 1024,
+};
+
+function formatSiKb(bytes: number): string {
+  return `${(bytes / 1000).toFixed(1)} KB`;
+}
+
+function formatBinaryKib(bytes: number): string {
+  return `${(bytes / 1024).toFixed(1)} KiB`;
+}
 
 interface SourceImageItem {
   id: string;
@@ -59,6 +73,8 @@ interface CompressedResult {
   originalHeight?: number;
   wasResized?: boolean;
   targetBytes?: number;
+  targetValue?: number;
+  targetUnit?: SizeUnit;
   targetAchieved?: boolean;
   qualityUsed?: number;
   outputMime: ImageOutputMime;
@@ -76,22 +92,33 @@ interface CompressorEntry {
 interface CompressionJobConfig {
   mode: CompressionMode;
   quality: number;
-  targetKb: number;
+  targetValue: number;
+  sizeUnit: SizeUnit;
   formatOption: CompressorFormatOption;
 }
 
 const ACCEPTED_MIMES = ["image/jpeg", "image/png", "image/webp"] as const;
 
-function parseCustomTargetKb(raw: string): { value: number | null; error: string | null } {
+function parseCustomTarget(
+  raw: string,
+  unit: SizeUnit
+): { value: number | null; error: string | null } {
   const trimmed = raw.trim();
   if (!trimmed) {
-    return { value: null, error: "Enter a target file size in KB (1 to 30,720)." };
-  }
-  const parsed = Number(trimmed);
-  if (!Number.isFinite(parsed) || parsed < MIN_TARGET_KB || parsed > MAX_TARGET_KB) {
     return {
       value: null,
-      error: `Target size must be between ${MIN_TARGET_KB} KB and ${MAX_TARGET_KB.toLocaleString("en-US")} KB.`,
+      error: `Enter a maximum file size in ${unit} (1 to 30,720).`,
+    };
+  }
+  const parsed = Number(trimmed);
+  if (
+    !Number.isFinite(parsed) ||
+    parsed < MIN_TARGET_VALUE ||
+    parsed > MAX_TARGET_VALUE
+  ) {
+    return {
+      value: null,
+      error: `Maximum file size must be between ${MIN_TARGET_VALUE} ${unit} and ${MAX_TARGET_VALUE.toLocaleString("en-US")} ${unit}.`,
     };
   }
   return { value: Math.round(parsed), error: null };
@@ -101,7 +128,10 @@ export function ImageCompressorTool() {
   const [entries, setEntries] = React.useState<CompressorEntry[]>([]);
   const [mode, setMode] = React.useState<CompressionMode>("manual");
   const [quality, setQuality] = React.useState<number>(80);
-  const [selectedPresetKb, setSelectedPresetKb] = React.useState<number | "custom">(100);
+  const [sizeUnit, setSizeUnit] = React.useState<SizeUnit>("KB");
+  const [selectedPresetValue, setSelectedPresetValue] = React.useState<
+    number | "custom"
+  >(100);
   const [customTargetInput, setCustomTargetInput] = React.useState<string>("100");
   const [formatOption, setFormatOption] =
     React.useState<CompressorFormatOption>("original");
@@ -114,13 +144,13 @@ export function ImageCompressorTool() {
 
   const customValidation = React.useMemo(
     () =>
-      selectedPresetKb === "custom"
-        ? parseCustomTargetKb(customTargetInput)
-        : { value: selectedPresetKb, error: null },
-    [selectedPresetKb, customTargetInput]
+      selectedPresetValue === "custom"
+        ? parseCustomTarget(customTargetInput, sizeUnit)
+        : { value: selectedPresetValue, error: null },
+    [selectedPresetValue, customTargetInput, sizeUnit]
   );
 
-  const activeTargetKb = customValidation.value;
+  const activeTargetValue = customValidation.value;
   const targetInputError = mode === "target" ? customValidation.error : null;
 
   const registerUrl = React.useCallback((url: string) => {
@@ -160,7 +190,8 @@ export function ImageCompressorTool() {
 
           try {
             if (config.mode === "target") {
-              const targetBytes = config.targetKb * 1024;
+              const targetBytes =
+                config.targetValue * (config.sizeUnit === "KB" ? 1000 : 1024);
               const processed = await compressImageToTargetSize(source.file, {
                 outputMime,
                 targetBytes,
@@ -193,6 +224,8 @@ export function ImageCompressorTool() {
                       originalHeight: processed.originalHeight,
                       wasResized: processed.wasResized,
                       targetBytes: processed.targetBytes,
+                      targetValue: config.targetValue,
+                      targetUnit: config.sizeUnit,
                       targetAchieved: processed.targetAchieved,
                       qualityUsed: processed.qualityUsed,
                       outputMime,
@@ -294,7 +327,7 @@ export function ImageCompressorTool() {
 
   function handleFilesSelected(files: File[]) {
     setZipError(null);
-    const effectiveTargetKb = activeTargetKb ?? 100;
+    const effectiveTargetValue = activeTargetValue ?? 100;
     const newSources: SourceImageItem[] = files.map((file) => ({
       id: `${file.name}-${file.size}-${crypto.randomUUID()}`,
       file,
@@ -313,7 +346,8 @@ export function ImageCompressorTool() {
       {
         mode,
         quality,
-        targetKb: effectiveTargetKb,
+        targetValue: effectiveTargetValue,
+        sizeUnit,
         formatOption,
       },
       sessionId
@@ -324,13 +358,14 @@ export function ImageCompressorTool() {
     setMode(nextMode);
     setZipError(null);
     const sources = entries.map((e) => e.source);
-    if (nextMode === "target" && activeTargetKb === null) return;
+    if (nextMode === "target" && activeTargetValue === null) return;
     scheduleRecompress(
       sources,
       {
         mode: nextMode,
         quality,
-        targetKb: activeTargetKb ?? 100,
+        targetValue: activeTargetValue ?? 100,
+        sizeUnit,
         formatOption,
       },
       0
@@ -346,7 +381,8 @@ export function ImageCompressorTool() {
       {
         mode: "manual",
         quality: nextQuality,
-        targetKb: activeTargetKb ?? 100,
+        targetValue: activeTargetValue ?? 100,
+        sizeUnit,
         formatOption,
       },
       160
@@ -354,18 +390,19 @@ export function ImageCompressorTool() {
   }
 
   function handlePresetClick(preset: number | "custom") {
-    setSelectedPresetKb(preset);
+    setSelectedPresetValue(preset);
     setZipError(null);
 
     if (preset === "custom") {
-      const parsed = parseCustomTargetKb(customTargetInput);
+      const parsed = parseCustomTarget(customTargetInput, sizeUnit);
       if (parsed.value !== null && entries.length > 0) {
         scheduleRecompress(
           entries.map((e) => e.source),
           {
             mode: "target",
             quality,
-            targetKb: parsed.value,
+            targetValue: parsed.value,
+            sizeUnit,
             formatOption,
           },
           0
@@ -381,7 +418,8 @@ export function ImageCompressorTool() {
         {
           mode: "target",
           quality,
-          targetKb: preset,
+          targetValue: preset,
+          sizeUnit,
           formatOption,
         },
         0
@@ -390,18 +428,19 @@ export function ImageCompressorTool() {
   }
 
   function handleCustomTargetChange(rawValue: string) {
-    setSelectedPresetKb("custom");
+    setSelectedPresetValue("custom");
     setCustomTargetInput(rawValue);
     setZipError(null);
 
-    const parsed = parseCustomTargetKb(rawValue);
+    const parsed = parseCustomTarget(rawValue, sizeUnit);
     if (parsed.value !== null && entries.length > 0) {
       scheduleRecompress(
         entries.map((e) => e.source),
         {
           mode: "target",
           quality,
-          targetKb: parsed.value,
+          targetValue: parsed.value,
+          sizeUnit,
           formatOption,
         },
         240
@@ -409,16 +448,41 @@ export function ImageCompressorTool() {
     }
   }
 
+  function handleSizeUnitChange(nextUnit: SizeUnit) {
+    setSizeUnit(nextUnit);
+    setZipError(null);
+
+    const resolvedValue =
+      selectedPresetValue === "custom"
+        ? parseCustomTarget(customTargetInput, nextUnit).value
+        : selectedPresetValue;
+
+    if (mode === "target" && resolvedValue !== null && entries.length > 0) {
+      scheduleRecompress(
+        entries.map((e) => e.source),
+        {
+          mode: "target",
+          quality,
+          targetValue: resolvedValue,
+          sizeUnit: nextUnit,
+          formatOption,
+        },
+        0
+      );
+    }
+  }
+
   function handleFormatChange(nextFormat: CompressorFormatOption) {
     setFormatOption(nextFormat);
     setZipError(null);
-    if (mode === "target" && activeTargetKb === null) return;
+    if (mode === "target" && activeTargetValue === null) return;
     scheduleRecompress(
       entries.map((e) => e.source),
       {
         mode,
         quality,
-        targetKb: activeTargetKb ?? 100,
+        targetValue: activeTargetValue ?? 100,
+        sizeUnit,
         formatOption: nextFormat,
       },
       0
@@ -443,7 +507,8 @@ export function ImageCompressorTool() {
     setEntries([]);
     setMode("manual");
     setQuality(80);
-    setSelectedPresetKb(100);
+    setSizeUnit("KB");
+    setSelectedPresetValue(100);
     setCustomTargetInput("100");
     setFormatOption("original");
     setZipError(null);
@@ -504,8 +569,9 @@ export function ImageCompressorTool() {
             <div>
               <CardTitle className="text-lg">Compress Images</CardTitle>
               <CardDescription>
-                Use manual quality or an automatic target KB limit to compress
-                JPG, PNG, and WebP files locally in your browser.
+                Use manual quality or an automatic maximum file size limit (KB
+                or KiB) to compress JPG, PNG, and WebP files locally in your
+                browser.
               </CardDescription>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -532,7 +598,14 @@ export function ImageCompressorTool() {
                 variant="ghost"
                 size="sm"
                 onClick={handleReset}
-                disabled={entries.length === 0 && mode === "manual" && quality === 80 && formatOption === "original"}
+                disabled={
+                  entries.length === 0 &&
+                  mode === "manual" &&
+                  quality === 80 &&
+                  sizeUnit === "KB" &&
+                  selectedPresetValue === 100 &&
+                  formatOption === "original"
+                }
                 className="gap-1.5 text-muted-foreground hover:text-foreground"
               >
                 <RotateCcw className="size-3.5" aria-hidden="true" />
@@ -557,7 +630,7 @@ export function ImageCompressorTool() {
               >
                 <TabsList className="grid w-full grid-cols-2 sm:w-auto">
                   <TabsTrigger value="manual">Manual Quality</TabsTrigger>
-                  <TabsTrigger value="target">Target File Size</TabsTrigger>
+                  <TabsTrigger value="target">Maximum File Size</TabsTrigger>
                 </TabsList>
               </Tabs>
             </div>
@@ -594,41 +667,78 @@ export function ImageCompressorTool() {
                 </div>
               ) : (
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between text-sm">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
                     <span className="font-medium text-foreground">
-                      Maximum Target Size
+                      Maximum File Size
                     </span>
-                    {activeTargetKb !== null && (
+                    {activeTargetValue !== null && (
                       <span className="font-mono text-xs font-semibold text-primary tabular-nums">
-                        &le; {activeTargetKb.toLocaleString("en-US")} KB
+                        &le; {activeTargetValue.toLocaleString("en-US")}{" "}
+                        {sizeUnit} (
+                        {(
+                          activeTargetValue * SIZE_UNIT_MULTIPLIER[sizeUnit]
+                        ).toLocaleString("en-US")}{" "}
+                        bytes)
                       </span>
                     )}
                   </div>
 
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-xs font-medium text-muted-foreground">
+                      Size Standard
+                    </span>
+                    <div
+                      role="group"
+                      aria-label="File size unit"
+                      className="grid grid-cols-2 gap-1.5"
+                    >
+                      <Button
+                        type="button"
+                        size="xs"
+                        variant={sizeUnit === "KB" ? "default" : "outline"}
+                        onClick={() => handleSizeUnitChange("KB")}
+                        aria-pressed={sizeUnit === "KB"}
+                        className="font-mono text-[11px]"
+                      >
+                        KB (1,000 B)
+                      </Button>
+                      <Button
+                        type="button"
+                        size="xs"
+                        variant={sizeUnit === "KiB" ? "default" : "outline"}
+                        onClick={() => handleSizeUnitChange("KiB")}
+                        aria-pressed={sizeUnit === "KiB"}
+                        className="font-mono text-[11px]"
+                      >
+                        KiB (1,024 B)
+                      </Button>
+                    </div>
+                  </div>
+
                   <div
                     role="group"
-                    aria-label="Target file size presets"
+                    aria-label="Maximum file size presets"
                     className="grid grid-cols-3 gap-1.5 sm:grid-cols-6"
                   >
-                    {TARGET_PRESETS_KB.map((preset) => (
+                    {TARGET_PRESETS.map((preset) => (
                       <Button
                         key={preset}
                         type="button"
                         size="xs"
                         variant={
-                          selectedPresetKb === preset ? "default" : "outline"
+                          selectedPresetValue === preset ? "default" : "outline"
                         }
                         onClick={() => handlePresetClick(preset)}
                         className="font-mono text-xs"
                       >
-                        {preset} KB
+                        {preset} {sizeUnit}
                       </Button>
                     ))}
                     <Button
                       type="button"
                       size="xs"
                       variant={
-                        selectedPresetKb === "custom" ? "default" : "outline"
+                        selectedPresetValue === "custom" ? "default" : "outline"
                       }
                       onClick={() => handlePresetClick("custom")}
                       className="text-xs"
@@ -639,16 +749,16 @@ export function ImageCompressorTool() {
 
                   <div className="flex items-center gap-2">
                     <label
-                      htmlFor="custom-target-kb"
+                      htmlFor="custom-target-size"
                       className="shrink-0 text-xs font-medium text-muted-foreground"
                     >
-                      Custom (KB):
+                      Custom ({sizeUnit}):
                     </label>
                     <Input
-                      id="custom-target-kb"
+                      id="custom-target-size"
                       type="number"
-                      min={MIN_TARGET_KB}
-                      max={MAX_TARGET_KB}
+                      min={MIN_TARGET_VALUE}
+                      max={MAX_TARGET_VALUE}
                       step={1}
                       value={customTargetInput}
                       onChange={(e) => handleCustomTargetChange(e.target.value)}
@@ -657,7 +767,7 @@ export function ImageCompressorTool() {
                       className="h-8 w-32 bg-card font-mono text-sm"
                     />
                     <span className="text-[11px] text-muted-foreground">
-                      1–30,720 KB
+                      1–30,720 {sizeUnit}
                     </span>
                   </div>
 
@@ -671,7 +781,10 @@ export function ImageCompressorTool() {
                   ) : (
                     <p className="text-[11px] text-muted-foreground">
                       Optimizes quality first and scales dimensions proportionally
-                      only if required to stay under the KB limit.
+                      only if required to stay at or below the maximum{" "}
+                      {sizeUnit} limit (1 {sizeUnit} ={" "}
+                      {SIZE_UNIT_MULTIPLIER[sizeUnit].toLocaleString("en-US")}{" "}
+                      bytes).
                     </p>
                   )}
                 </div>
@@ -706,7 +819,7 @@ export function ImageCompressorTool() {
                   ))}
                 </div>
                 <p className="text-[11px] text-muted-foreground">
-                  WebP or JPEG achieves the smallest KB sizes while preserving
+                  WebP or JPEG achieves the smallest file sizes while preserving
                   visual detail.
                 </p>
               </div>
@@ -727,8 +840,8 @@ export function ImageCompressorTool() {
                   <strong>PNG note:</strong> Browser Canvas exports PNG as a{" "}
                   <strong>lossless</strong> format, so quality sliders cannot
                   apply lossy compression to PNG files. Switch output format to{" "}
-                  <strong>WebP</strong> or <strong>JPEG</strong> for smaller KB
-                  targets without heavy downscaling.
+                  <strong>WebP</strong> or <strong>JPEG</strong> for smaller
+                  maximum file size targets without heavy downscaling.
                 </p>
               </div>
               <div className="flex shrink-0 gap-2">
@@ -860,8 +973,12 @@ export function ImageCompressorTool() {
                                       className="mr-1 size-3"
                                       aria-hidden="true"
                                     />
-                                    Target met (&le;{" "}
-                                    {Math.round(result.targetBytes / 1024)} KB)
+                                    Max met (&le;{" "}
+                                    {result.targetValue !== undefined &&
+                                    result.targetUnit
+                                      ? `${result.targetValue.toLocaleString("en-US")} ${result.targetUnit}`
+                                      : `${result.targetBytes.toLocaleString("en-US")} bytes`}
+                                    )
                                   </Badge>
                                 ) : (
                                   <Badge
@@ -872,7 +989,7 @@ export function ImageCompressorTool() {
                                       className="mr-1 size-3"
                                       aria-hidden="true"
                                     />
-                                    Target missed
+                                    Over max limit
                                   </Badge>
                                 )
                               )}
@@ -881,7 +998,7 @@ export function ImageCompressorTool() {
                           {status === "processing" && (
                             <p className="text-xs text-muted-foreground">
                               {mode === "target"
-                                ? "Optimizing quality and dimensions for target size..."
+                                ? "Optimizing quality and dimensions for maximum file size..."
                                 : "Compressing locally..."}
                             </p>
                           )}
@@ -891,31 +1008,55 @@ export function ImageCompressorTool() {
                           )}
 
                           {status === "done" && result && savings && (
-                            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted-foreground">
-                              <span className="font-mono tabular-nums">
-                                {formatBytes(source.file.size)} &rarr;{" "}
-                                <strong className="text-foreground">
-                                  {formatBytes(result.outputSize)}
-                                </strong>
-                              </span>
-                              <span
-                                className={`font-medium ${
-                                  savings.isSmaller
-                                    ? "text-success"
-                                    : savings.isLarger
-                                      ? "text-destructive"
-                                      : "text-muted-foreground"
-                                }`}
-                              >
-                                ({savings.label})
-                              </span>
-                              <span className="font-mono text-[11px]">
-                                {result.width} &times; {result.height} px
-                                {result.wasResized &&
-                                  result.originalWidth &&
-                                  result.originalHeight &&
-                                  ` (from ${result.originalWidth}×${result.originalHeight})`}
-                              </span>
+                            <div className="space-y-1 text-xs text-muted-foreground">
+                              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
+                                <span className="font-mono tabular-nums">
+                                  {formatBytes(source.file.size)} &rarr;{" "}
+                                  <strong className="text-foreground">
+                                    {formatSiKb(result.outputSize)}
+                                  </strong>
+                                </span>
+                                <span
+                                  className={`font-medium ${
+                                    savings.isSmaller
+                                      ? "text-success"
+                                      : savings.isLarger
+                                        ? "text-destructive"
+                                        : "text-muted-foreground"
+                                  }`}
+                                >
+                                  ({savings.label})
+                                </span>
+                                <span className="font-mono text-[11px]">
+                                  {result.width} &times; {result.height} px
+                                  {result.wasResized &&
+                                    result.originalWidth &&
+                                    result.originalHeight &&
+                                    ` (from ${result.originalWidth}×${result.originalHeight})`}
+                                </span>
+                              </div>
+                              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] tabular-nums">
+                                <span className="text-foreground/90">
+                                  {result.outputSize.toLocaleString("en-US")}{" "}
+                                  bytes
+                                </span>
+                                <span aria-hidden="true">&middot;</span>
+                                <span>{formatSiKb(result.outputSize)}</span>
+                                <span aria-hidden="true">&middot;</span>
+                                <span>{formatBinaryKib(result.outputSize)}</span>
+                                {result.targetBytes !== undefined && (
+                                  <>
+                                    <span aria-hidden="true">&middot;</span>
+                                    <span>
+                                      Limit:{" "}
+                                      {result.targetBytes.toLocaleString(
+                                        "en-US"
+                                      )}{" "}
+                                      bytes
+                                    </span>
+                                  </>
+                                )}
+                              </div>
                             </div>
                           )}
                         </div>
@@ -962,13 +1103,20 @@ export function ImageCompressorTool() {
                             aria-hidden="true"
                           />
                           <span>
-                            Could not compress below{" "}
-                            {Math.round(result.targetBytes / 1024)} KB (closest
-                            achievable size is {formatBytes(result.outputSize)}{" "}
-                            at {result.width} &times; {result.height} px).{" "}
+                            Could not compress within the maximum limit of{" "}
+                            {result.targetValue !== undefined &&
+                            result.targetUnit
+                              ? `${result.targetValue.toLocaleString("en-US")} ${result.targetUnit}`
+                              : formatSiKb(result.targetBytes)}{" "}
+                            ({result.targetBytes.toLocaleString("en-US")}{" "}
+                            bytes). Closest achievable size is{" "}
+                            {result.outputSize.toLocaleString("en-US")} bytes (
+                            {formatSiKb(result.outputSize)} /{" "}
+                            {formatBinaryKib(result.outputSize)}) at{" "}
+                            {result.width} &times; {result.height} px.{" "}
                             {result.outputMime === "image/png"
-                              ? "PNG is lossless in Canvas—try WebP or JPEG, or increase the target size."
-                              : "Try choosing a larger custom KB target."}
+                              ? "PNG is lossless in Canvas—try WebP or JPEG, or increase the maximum file size."
+                              : "Try choosing a larger custom maximum file size."}
                           </span>
                         </div>
                       )}

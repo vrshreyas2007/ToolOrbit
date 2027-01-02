@@ -199,7 +199,7 @@ export function HeroSearch() {
                 onClick={() => setIsOpen(false)}
                 className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary hover:underline"
               >
-                Browse all 20 planned tools
+                Browse all tools
                 <ArrowRight className="size-3.5" aria-hidden="true" />
               </Link>
             </div>

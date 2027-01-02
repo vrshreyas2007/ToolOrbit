@@ -6,6 +6,7 @@ import {
   Calculator,
   Calendar,
   CaseSensitive,
+  FileDown,
   FileImage,
   FileOutput,
   FileText,
@@ -45,6 +46,8 @@ export function ToolIcon({
       return <RotateCw className={className} aria-hidden="true" />;
     case "FileOutput":
       return <FileOutput className={className} aria-hidden="true" />;
+    case "FileDown":
+      return <FileDown className={className} aria-hidden="true" />;
     case "Minimize2":
       return <Minimize2 className={className} aria-hidden="true" />;
     case "Scaling":

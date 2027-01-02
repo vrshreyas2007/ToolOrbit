@@ -124,6 +124,10 @@ const PdfPageExtractorTool = dynamic(
     import("./pdf/PdfPageExtractorTool").then((m) => m.PdfPageExtractorTool),
   { ssr: false, loading: () => <ToolWorkspaceSkeleton /> }
 );
+const CompressPdfTool = dynamic(
+  () => import("./pdf/CompressPdfTool").then((m) => m.CompressPdfTool),
+  { ssr: false, loading: () => <ToolWorkspaceSkeleton /> }
+);
 
 export function ToolWorkspaceRenderer({ slug }: { slug: string }) {
   switch (slug) {
@@ -167,6 +171,8 @@ export function ToolWorkspaceRenderer({ slug }: { slug: string }) {
       return <RotatePdfTool />;
     case "pdf-page-extractor":
       return <PdfPageExtractorTool />;
+    case "compress-pdf":
+      return <CompressPdfTool />;
     default:
       return null;
   }

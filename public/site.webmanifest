@@ -1,0 +1,21 @@
+{
+  "name": "ToolOrbit",
+  "short_name": "ToolOrbit",
+  "description": "All your everyday tools in one orbit. Fast, privacy-first browser utilities.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F8FAFC",
+  "theme_color": "#2563EB",
+  "icons": [
+    {
+      "src": "/icon-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

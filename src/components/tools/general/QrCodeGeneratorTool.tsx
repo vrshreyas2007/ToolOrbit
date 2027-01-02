@@ -46,7 +46,7 @@ const EC_LEVELS: ReadonlyArray<{
 const QR_PRESETS = [
   {
     label: "Website URL",
-    value: "https://toolorbit.dev",
+    value: "https://toolorbitapp.pages.dev",
   },
   {
     label: "Email (mailto:)",
@@ -78,7 +78,7 @@ function isValidHexColor(value: string): boolean {
 }
 
 export function QrCodeGeneratorTool() {
-  const [text, setText] = React.useState("https://toolorbit.dev");
+  const [text, setText] = React.useState("https://toolorbitapp.pages.dev");
   const [size, setSize] = React.useState<QrSizeOption>(512);
   const [ecLevel, setEcLevel] = React.useState<QrEcLevel>("M");
   const [fgColor, setFgColor] = React.useState(DEFAULT_DARK_COLOR);

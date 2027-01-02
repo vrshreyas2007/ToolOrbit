@@ -8,6 +8,7 @@ export type ToolIconName =
   | "FileImage"
   | "RotateCw"
   | "FileOutput"
+  | "FileDown"
   | "Minimize2"
   | "Scaling"
   | "ImageDown"
@@ -43,16 +44,22 @@ export const TOOLS: ToolMeta[] = [
     slug: "merge-pdf",
     name: "Merge PDF",
     shortDescription:
-      "Combine multiple PDF documents into a single file in your chosen order.",
+      "Merge PDF online in your browser—reorder documents, set a custom filename, and combine locally.",
     category: "pdf-tools",
     iconName: "Files",
-    keywords: ["combine pdf", "join pdf", "pdf merger", "concatenate"],
+    keywords: [
+      "merge pdf online",
+      "combine pdf",
+      "join pdf",
+      "pdf merger",
+      "concatenate pdf",
+    ],
     isPopular: true,
     status: "ready",
     plannedPhase: "Phase 3",
     plannedCapabilities: [
       "Add multiple PDF files via drag-and-drop or file picker",
-      "Reorder files before combining",
+      "Reorder files before combining and set a custom output filename",
       "Merge and download locally without server uploads",
     ],
   },
@@ -76,15 +83,21 @@ export const TOOLS: ToolMeta[] = [
     slug: "jpg-to-pdf",
     name: "JPG to PDF",
     shortDescription:
-      "Turn one or more JPG images into a clean, print-ready PDF document.",
+      "Convert JPG and PNG images to a print-ready PDF with page size, orientation, and margin options.",
     category: "pdf-tools",
     iconName: "FileImage",
-    keywords: ["image to pdf", "jpeg to pdf", "photo to pdf", "convert"],
+    keywords: [
+      "jpg to pdf",
+      "image to pdf",
+      "jpeg to pdf",
+      "photo to pdf",
+      "convert jpg to pdf",
+    ],
     status: "ready",
     plannedPhase: "Phase 3",
     plannedCapabilities: [
       "Arrange image sequence before generating the PDF",
-      "Choose page orientation and margins (A4, Letter, or Fit)",
+      "Choose page size (Fit, A4, Letter), orientation, and margins (None, Small, Normal)",
       "Process images locally using browser canvas and PDF assembly",
     ],
   },
@@ -120,29 +133,52 @@ export const TOOLS: ToolMeta[] = [
       "Zero server transmission for sensitive documents",
     ],
   },
+  {
+    slug: "compress-pdf",
+    name: "Compress PDF",
+    shortDescription:
+      "Compress PDF files locally with three optimization levels while keeping text searchable.",
+    category: "pdf-tools",
+    iconName: "FileDown",
+    keywords: [
+      "compress pdf",
+      "reduce pdf size",
+      "shrink pdf",
+      "pdf compressor",
+      "optimize pdf",
+    ],
+    isPopular: true,
+    status: "ready",
+    plannedPhase: "Phase 3",
+    plannedCapabilities: [
+      "Three compression levels with in-place JPEG image optimization",
+      "Preserves searchable text and PDF structure by default",
+      "Optional page rasterization fallback for scanned or image-heavy PDFs",
+    ],
+  },
 
   // Image Tools (Phase 3)
   {
     slug: "image-compressor",
     name: "Image Compressor",
     shortDescription:
-      "Compress JPG, PNG, and WebP images by quality or exact target file size (20 KB to 500 KB+).",
+      "Compress JPG, PNG, and WebP images by quality or maximum file size in KB (1,000 B) & KiB (1,024 B).",
     category: "image-tools",
     iconName: "Minimize2",
     keywords: [
       "compress image",
       "reduce file size",
+      "maximum file size",
       "compress image to 20kb",
       "compress image to 50kb",
       "compress image to 100kb",
       "compress image to 200kb",
-      "target file size",
     ],
     isPopular: true,
     status: "ready",
     plannedPhase: "Phase 3",
     plannedCapabilities: [
-      "Manual quality slider and automatic target-file-size presets (20 KB–500 KB or custom KB)",
+      "Manual quality slider and maximum file size presets (20 KB–500 KB or custom) in KB (1,000 B) & KiB (1,024 B)",
       "Supports JPG, PNG, and WebP browser compression",
       "Instant local download with before/after size and dimension comparison",
     ],
@@ -151,15 +187,21 @@ export const TOOLS: ToolMeta[] = [
     slug: "image-resizer",
     name: "Image Resizer",
     shortDescription:
-      "Resize images by exact pixel dimensions or percentage with aspect ratio lock.",
+      "Resize images with an online Image Resizer by pixels, percentage, or common dimension presets.",
     category: "image-tools",
     iconName: "Scaling",
-    keywords: ["resize image", "dimensions", "width height", "scale photo"],
+    keywords: [
+      "image resizer",
+      "resize image",
+      "dimension presets",
+      "width height",
+      "scale photo",
+    ],
     status: "ready",
     plannedPhase: "Phase 3",
     plannedCapabilities: [
       "Custom width and height inputs with optional aspect lock",
-      "Preset percentage scaling (25%, 50%, 75%)",
+      "Common dimension presets and percentage scaling (25%, 50%, 75%, 150%)",
       "High-quality browser Canvas resampling",
     ],
   },
@@ -300,10 +342,17 @@ export const TOOLS: ToolMeta[] = [
     slug: "qr-code-generator",
     name: "QR Code Generator",
     shortDescription:
-      "Create crisp, downloadable PNG or SVG QR codes for URLs, text, or Wi-Fi details.",
+      "QR Code Generator for URLs, text, and Wi-Fi with custom colors, size, error correction, and PNG or SVG export.",
     category: "general-tools",
     iconName: "QrCode",
-    keywords: ["qr", "barcode", "url qr", "svg qr code", "wifi qr"],
+    keywords: [
+      "qr code generator",
+      "qr code",
+      "barcode",
+      "url qr",
+      "svg qr code",
+      "wifi qr",
+    ],
     isPopular: true,
     status: "ready",
     plannedPhase: "Phase 2",
@@ -350,16 +399,23 @@ export const TOOLS: ToolMeta[] = [
     slug: "json-formatter",
     name: "JSON Formatter",
     shortDescription:
-      "Validate, pretty-print, and minify JSON payloads with clear syntax diagnostics.",
+      "JSON Formatter Online to format, validate, minify, and sort JSON with line-and-column error details.",
     category: "general-tools",
     iconName: "Braces",
-    keywords: ["json beautifier", "json validator", "minify json", "lint json"],
+    keywords: [
+      "json formatter online",
+      "json formatter",
+      "json beautifier",
+      "json validator",
+      "minify json",
+      "lint json",
+    ],
     isPopular: true,
     status: "ready",
     plannedPhase: "Phase 2",
     plannedCapabilities: [
-      "Format with 2-space or 4-space indentation, or minify",
-      "Clear syntax validation and error feedback",
+      "Format with 2-space or 4-space indentation, minify, and sort keys",
+      "Strict syntax validation with line-and-column error feedback",
       "One-click copy or download formatted .json file",
     ],
   },

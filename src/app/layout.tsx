@@ -25,7 +25,20 @@ export const metadata: Metadata = {
     template: `%s | ${SITE_NAME}`,
   },
   description:
-    "Fast, privacy-first browser utilities for PDFs, images, everyday calculators, and developer or writing tasks. 100% client-side with zero registration.",
+    "21 fast, privacy-first browser utilities for PDFs, images, calculators, QR codes, and developer formatting. 100% client-side with zero registration.",
+  manifest: "/site.webmanifest",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "16x16 32x32 48x48" },
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/icon-16x16.png", sizes: "16x16", type: "image/png" },
+      { url: "/icon-32x32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icon-48x48.png", sizes: "48x48", type: "image/png" },
+    ],
+    apple: [
+      { url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" },
+    ],
+  },
   alternates: {
     canonical: "/",
   },
@@ -36,13 +49,22 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: `${SITE_NAME} — ${SITE_TAGLINE}`,
     description:
-      "Fast, privacy-first browser utilities for PDFs, images, calculators, and everyday tasks. Everything runs locally in your browser.",
+      "21 fast, privacy-first browser utilities for PDFs, images, calculators, QR codes, and everyday tasks. Everything runs locally in your browser.",
+    images: [
+      {
+        url: "/og-image.png",
+        width: 1200,
+        height: 630,
+        alt: "ToolOrbit — All your everyday tools in one orbit.",
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
     title: `${SITE_NAME} — ${SITE_TAGLINE}`,
     description:
-      "Fast, privacy-first browser utilities for PDFs, images, calculators, and everyday tasks.",
+      "21 fast, privacy-first browser utilities for PDFs, images, calculators, QR codes, and everyday tasks.",
+    images: ["/og-image.png"],
   },
 };
 

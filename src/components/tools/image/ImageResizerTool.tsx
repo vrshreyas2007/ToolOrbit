@@ -46,7 +46,21 @@ interface ResizedPreview {
   outputSize: number;
 }
 
+interface DimensionPreset {
+  label: string;
+  width: number;
+  height: number;
+}
+
 const PERCENT_PRESETS = [25, 50, 75, 150] as const;
+
+const COMMON_DIMENSION_PRESETS: readonly DimensionPreset[] = [
+  { label: "Full HD", width: 1920, height: 1080 },
+  { label: "HD", width: 1280, height: 720 },
+  { label: "Social/OG", width: 1200, height: 630 },
+  { label: "Square", width: 1080, height: 1080 },
+  { label: "Web", width: 800, height: 600 },
+] as const;
 
 function parseDimensionInput(raw: string): number | null {
   const trimmed = raw.trim();
@@ -319,6 +333,15 @@ export function ImageResizerTool() {
     triggerResize(source, wStr, hStr, formatOption, quality, 0);
   }
 
+  function handleApplyDimensionPreset(preset: DimensionPreset) {
+    if (!source) return;
+    const wStr = String(preset.width);
+    const hStr = String(preset.height);
+    setWidthInput(wStr);
+    setHeightInput(hStr);
+    triggerResize(source, wStr, hStr, formatOption, quality, 0);
+  }
+
   function handleFormatChange(nextFormat: ResizerFormatOption) {
     setFormatOption(nextFormat);
     if (!source) return;
@@ -362,8 +385,8 @@ export function ImageResizerTool() {
             <div>
               <CardTitle className="text-lg">Resize Image</CardTitle>
               <CardDescription>
-                Scale by exact pixel dimensions or percentage presets directly
-                in your browser.
+                Scale by exact pixel dimensions, percentage presets, or common
+                dimension presets directly in your browser.
               </CardDescription>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -532,6 +555,46 @@ export function ImageResizerTool() {
                         ))}
                       </div>
                     </div>
+
+                    <div className="space-y-1.5 pt-1">
+                      <span className="block text-xs font-medium text-muted-foreground">
+                        Common Dimension Presets
+                      </span>
+                      <div
+                        role="group"
+                        aria-label="Common dimension presets"
+                        className="grid grid-cols-2 gap-2 sm:grid-cols-3"
+                      >
+                        {COMMON_DIMENSION_PRESETS.map((preset) => {
+                          const isActive =
+                            widthInput.trim() === String(preset.width) &&
+                            heightInput.trim() === String(preset.height);
+                          return (
+                            <Button
+                              key={preset.label}
+                              type="button"
+                              variant={isActive ? "default" : "outline"}
+                              size="sm"
+                              onClick={() => handleApplyDimensionPreset(preset)}
+                              className="h-auto flex-col items-start gap-0.5 px-2.5 py-1.5 text-left whitespace-normal"
+                            >
+                              <span className="font-mono text-xs font-semibold tabular-nums">
+                                {preset.width}&times;{preset.height}
+                              </span>
+                              <span
+                                className={`text-[10px] ${
+                                  isActive
+                                    ? "text-primary-foreground/85"
+                                    : "text-muted-foreground"
+                                }`}
+                              >
+                                {preset.label}
+                              </span>
+                            </Button>
+                          );
+                        })}
+                      </div>
+                    </div>
                   </div>
 
                   {/* Format & Quality */}
@@ -668,7 +731,8 @@ export function ImageResizerTool() {
             <li>
               Type a target <strong>Width</strong> or <strong>Height</strong>{" "}
               (1–10,000 px) with <strong>Aspect Ratio Locked</strong> enabled,
-              or click a quick percentage preset (25%, 50%, 75%, 150%).
+              or click a quick percentage preset (25%, 50%, 75%, 150%) or common
+              dimension preset (Full HD, HD, Social/OG, Square, Web).
             </li>
             <li>
               Pick your preferred output format and quality, verify the live

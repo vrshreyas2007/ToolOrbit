@@ -30,6 +30,7 @@ import {
 import {
   imagesToPdf,
   pdfBytesToBlob,
+  type PdfMarginOption,
   type PdfOrientationOption,
   type PdfPageSizeOption,
 } from "@/lib/pdf-processing";
@@ -56,11 +57,22 @@ const PAGE_SIZE_OPTIONS: Array<{
   { value: "letter", label: "Letter", hint: "8.5 × 11 in" },
 ];
 
+const MARGIN_OPTIONS: Array<{
+  value: PdfMarginOption;
+  label: string;
+  hint: string;
+}> = [
+  { value: "none", label: "None (0 pt)", hint: "Edge-to-edge" },
+  { value: "small", label: "Small (24 pt)", hint: "Balanced border" },
+  { value: "normal", label: "Normal (48 pt)", hint: "Wide print margin" },
+];
+
 export function JpgToPdfTool() {
   const [items, setItems] = React.useState<ImageQueueItem[]>([]);
   const [pageSize, setPageSize] = React.useState<PdfPageSizeOption>("a4");
   const [orientation, setOrientation] =
     React.useState<PdfOrientationOption>("portrait");
+  const [marginMode, setMarginMode] = React.useState<PdfMarginOption>("small");
   const [isGenerating, setIsGenerating] = React.useState(false);
   const [error, setError] = React.useState<string | null>(null);
   const [result, setResult] = React.useState<GeneratedPdfResult | null>(null);
@@ -123,6 +135,7 @@ export function JpgToPdfTool() {
     setItems([]);
     setPageSize("a4");
     setOrientation("portrait");
+    setMarginMode("small");
     setIsGenerating(false);
     setError(null);
     setResult(null);
@@ -141,7 +154,8 @@ export function JpgToPdfTool() {
       const bytes = await imagesToPdf(
         items.map((item) => item.file),
         pageSize,
-        orientation
+        orientation,
+        marginMode
       );
       const blob = pdfBytesToBlob(bytes);
       const baseName =
@@ -222,71 +236,116 @@ export function JpgToPdfTool() {
             </div>
           )}
 
-          {/* Page Size & Orientation Controls */}
-          <div className="grid gap-4 rounded-xl border border-border bg-muted/20 p-4 md:grid-cols-2">
-            <div className="space-y-2">
-              <span className="block text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Page Size
-              </span>
-              <div className="grid grid-cols-3 gap-2">
-                {PAGE_SIZE_OPTIONS.map((option) => (
-                  <button
-                    key={option.value}
-                    type="button"
-                    aria-pressed={pageSize === option.value}
-                    onClick={() => {
-                      setPageSize(option.value);
-                      setResult(null);
-                    }}
-                    className={`rounded-lg border px-2.5 py-2 text-left transition-colors ${
-                      pageSize === option.value
-                        ? "border-primary bg-primary/5 ring-1 ring-primary/30"
-                        : "border-border bg-background hover:bg-muted/40"
-                    }`}
-                  >
-                    <span className="block text-xs font-medium text-foreground sm:text-sm">
-                      {option.label}
-                    </span>
-                    <span className="block text-[11px] text-muted-foreground">
-                      {option.hint}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <span className="block text-xs font-semibold tracking-wide text-muted-foreground uppercase">
-                Orientation
-              </span>
-              <div className="grid grid-cols-2 gap-2">
-                {(["portrait", "landscape"] as const).map((option) => {
-                  const isDisabled = pageSize === "fit";
-                  return (
+          {/* Page Size, Orientation & Margin Controls */}
+          <div className="space-y-4 rounded-xl border border-border bg-muted/20 p-4">
+            <div className="grid gap-4 md:grid-cols-2">
+              <div className="space-y-2">
+                <span className="block text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  Page Size
+                </span>
+                <div className="grid grid-cols-3 gap-2">
+                  {PAGE_SIZE_OPTIONS.map((option) => (
                     <button
-                      key={option}
+                      key={option.value}
                       type="button"
-                      disabled={isDisabled}
-                      aria-pressed={orientation === option && !isDisabled}
+                      aria-pressed={pageSize === option.value}
                       onClick={() => {
-                        setOrientation(option);
+                        setPageSize(option.value);
                         setResult(null);
                       }}
-                      className={`rounded-lg border px-3 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-                        orientation === option && !isDisabled
+                      className={`rounded-lg border px-2.5 py-2 text-left transition-colors ${
+                        pageSize === option.value
                           ? "border-primary bg-primary/5 ring-1 ring-primary/30"
                           : "border-border bg-background hover:bg-muted/40"
                       }`}
                     >
-                      <span className="block text-xs font-medium capitalize text-foreground sm:text-sm">
-                        {option}
+                      <span className="block text-xs font-medium text-foreground sm:text-sm">
+                        {option.label}
                       </span>
                       <span className="block text-[11px] text-muted-foreground">
-                        {isDisabled
-                          ? "Auto-matched to image"
-                          : option === "portrait"
-                            ? "Vertical layout"
-                            : "Horizontal layout"}
+                        {option.hint}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <span className="block text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  Orientation
+                </span>
+                <div className="grid grid-cols-2 gap-2">
+                  {(["portrait", "landscape"] as const).map((option) => {
+                    const isDisabled = pageSize === "fit";
+                    return (
+                      <button
+                        key={option}
+                        type="button"
+                        disabled={isDisabled}
+                        aria-pressed={orientation === option && !isDisabled}
+                        onClick={() => {
+                          setOrientation(option);
+                          setResult(null);
+                        }}
+                        className={`rounded-lg border px-3 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                          orientation === option && !isDisabled
+                            ? "border-primary bg-primary/5 ring-1 ring-primary/30"
+                            : "border-border bg-background hover:bg-muted/40"
+                        }`}
+                      >
+                        <span className="block text-xs font-medium capitalize text-foreground sm:text-sm">
+                          {option}
+                        </span>
+                        <span className="block text-[11px] text-muted-foreground">
+                          {isDisabled
+                            ? "Auto-matched to image"
+                            : option === "portrait"
+                              ? "Vertical layout"
+                              : "Horizontal layout"}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <div className="space-y-2 border-t border-border pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="block text-xs font-semibold tracking-wide text-muted-foreground uppercase">
+                  Page Margin
+                </span>
+                {pageSize === "fit" && (
+                  <span className="text-[11px] text-muted-foreground">
+                    Margins are disabled when &ldquo;Fit to Image&rdquo; is
+                    selected
+                  </span>
+                )}
+              </div>
+              <div className="grid grid-cols-3 gap-2">
+                {MARGIN_OPTIONS.map((option) => {
+                  const isDisabled = pageSize === "fit";
+                  return (
+                    <button
+                      key={option.value}
+                      type="button"
+                      disabled={isDisabled}
+                      aria-pressed={marginMode === option.value && !isDisabled}
+                      onClick={() => {
+                        setMarginMode(option.value);
+                        setResult(null);
+                      }}
+                      className={`rounded-lg border px-2.5 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
+                        marginMode === option.value && !isDisabled
+                          ? "border-primary bg-primary/5 ring-1 ring-primary/30"
+                          : "border-border bg-background hover:bg-muted/40"
+                      }`}
+                    >
+                      <span className="block text-xs font-medium text-foreground sm:text-sm">
+                        {option.label}
+                      </span>
+                      <span className="block text-[11px] text-muted-foreground">
+                        {isDisabled ? "0 pt in Fit mode" : option.hint}
                       </span>
                     </button>
                   );
@@ -435,7 +494,7 @@ export function JpgToPdfTool() {
               Reorder images with the <strong>Up</strong> and{" "}
               <strong>Down</strong> buttons, then choose your preferred page
               size (<strong>Fit to Image</strong>, <strong>A4</strong>, or{" "}
-              <strong>Letter</strong>) and orientation.
+              <strong>Letter</strong>), orientation, and page margin.
             </li>
             <li>
               Click <strong>Convert to PDF</strong> to generate and download the

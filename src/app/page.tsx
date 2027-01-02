@@ -114,7 +114,7 @@ export default function HomePage() {
           </div>
           <Button variant="outline" asChild className="w-fit rounded-lg">
             <Link href="/tools" className="inline-flex items-center gap-1.5">
-              Browse all 20 tools
+              Browse all 21 tools
               <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </Button>

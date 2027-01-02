@@ -113,11 +113,11 @@ export const TOOL_CONTENT_A: Record<string, ToolSeoContentData> = {
   },
 
   "json-formatter": {
-    seoTitle: "JSON Formatter, Validator & Minifier With Key Sort",
+    seoTitle: "JSON Formatter Online — Format, Validate & Minify JSON",
     seoDescription:
-      "Validate, pretty-print with 2 or 4 spaces, minify, and sort JSON keys locally in your browser with line-and-column syntax error details.",
+      "Free JSON Formatter Online to validate syntax, pretty-print with 2 or 4 spaces, minify payloads, and sort keys locally with line-and-column error reporting.",
     overview:
-      "JSON Formatter validates raw payloads against strict JSON syntax, formats them with 2-space or 4-space indentation, minifies whitespace, and optionally sorts object keys alphabetically. When syntax fails, it reports the parse error with line and column coordinates. Because parsing stays completely local in your browser, API responses, tokens, and config files remain confidential.",
+      "ToolOrbit's JSON Formatter Online validates raw JSON against strict RFC 8259 rules, formats payloads with 2-space or 4-space indentation, minifies output for compact transport, and optionally sorts object keys alphabetically. When syntax fails, it pinpoints the exact parse error with line and column coordinates. Because parsing runs completely inside your browser, API responses, tokens, and config files stay private.",
     howToSteps: [
       "Paste JSON into Raw JSON Input or click one of the Try Sample JSON buttons to test valid, unsorted, or invalid payloads.",
       "Choose Format (2 spaces), Format (4 spaces), or Minify, and toggle Sort Keys if you want object keys ordered alphabetically.",
@@ -131,9 +131,15 @@ export const TOOL_CONTENT_A: Record<string, ToolSeoContentData> = {
           '{\n  "alpha": {\n    "a": 1,\n    "b": 2\n  },\n  "zebra": 1\n}',
       },
       {
+        title: "Minify API Config Payload",
+        input: '{\n  "env": "production",\n  "retries": 3\n}',
+        output: '{"env":"production","retries":3} (32 bytes, single-line minified JSON)',
+      },
+      {
         title: "Trailing Comma Validation Error",
         input: '{"project":"ToolOrbit","tags":["json","formatter",]}',
-        output: "Invalid JSON — JSON Syntax Error reported with line and column location",
+        output:
+          "Invalid JSON — JSON Syntax Error (Line 1, Column 51) reported with diagnostic message",
       },
     ],
     assumptions: [
@@ -166,7 +172,7 @@ export const TOOL_CONTENT_A: Record<string, ToolSeoContentData> = {
     relatedSlugs: [
       "text-case-converter",
       "secure-password-generator",
-      "unit-converter",
+      "word-counter",
     ],
   },
 
@@ -232,11 +238,11 @@ export const TOOL_CONTENT_A: Record<string, ToolSeoContentData> = {
   },
 
   "qr-code-generator": {
-    seoTitle: "QR Code Generator With Custom Colors, PNG & SVG",
+    seoTitle: "QR Code Generator — Custom Colors, Size, Error Correction & SVG",
     seoDescription:
-      "Create scannable QR codes for URLs, Wi-Fi networks, emails, or text locally in your browser and export high-res PNG or vector SVG files.",
+      "Free QR Code Generator for URLs, Wi-Fi networks, emails, or text in your browser. Customize foreground/background colors, size, error correction, and export PNG or SVG.",
     overview:
-      "QR Code Generator turns URLs, Wi-Fi strings, mailto links, or plain text into scannable QR codes with customizable export size, error correction level, and foreground/background colors. Live previews update as you type, and downloads work in both raster PNG and vector SVG formats. Because encoding runs completely inside your browser, private links and Wi-Fi passwords stay on your device.",
+      "ToolOrbit's QR Code Generator encodes URLs, Wi-Fi credentials, mailto links, or plain text into scannable QR codes with customizable PNG export size (256px, 512px, or 1024px), four ISO error correction levels (L, M, Q, H), and foreground/background hex colors. Live previews update as you type, and you can export raster PNG images or scalable SVG vectors. Everything runs locally in your browser so private links and Wi-Fi passwords stay on your device.",
     howToSteps: [
       "Type or paste content into URL or Text, or click a Quick Templates preset (Website URL, Email, Wi-Fi Network, or Plain Text).",
       "Choose PNG Export Size (256px, 512px, or 1024px), Error Correction (L, M, Q, or H), and Foreground/Background hex colors.",
@@ -244,16 +250,18 @@ export const TOOL_CONTENT_A: Record<string, ToolSeoContentData> = {
     ],
     examples: [
       {
-        title: "Wi-Fi Guest Network QR",
-        input: "WIFI:T:WPA;S:OfficeGuest;P:OrbitPass2026;; · 512px · EC M",
+        title: "Custom Brand Colors for Wi-Fi Guest QR",
+        input:
+          "WIFI:T:WPA;S:OfficeGuest;P:OrbitPass2026;; · 512px · EC M · FG #1E293B / BG #FFFFFF",
         output:
-          "44-byte QR code rendered in dark slate (#0F172A) on white (#FFFFFF), ready for PNG or SVG export",
+          "44-byte scannable QR code exported as a 512px PNG or scalable SVG vector",
       },
       {
-        title: "Print Sticker Website Link",
-        input: "https://toolorbit.dev · 1024px · EC H (30% recovery)",
+        title: "High-Res Print Sticker With Level H Error Correction",
+        input:
+          "https://toolorbit.dev · 1024px · EC H (30% recovery) · FG #0F172A / BG #FFFFFF",
         output:
-          "High-res 1024px PNG and scalable vector SVG resilient to minor print scuffs",
+          "1024px PNG and infinitely scalable SVG resilient to minor print scuffs",
       },
     ],
     assumptions: [

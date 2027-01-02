@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToolCard } from "@/components/tools/ToolCard";
 import { CATEGORIES, CategorySlug } from "@/data/categories";
+import { TOOLS } from "@/data/tools";
 import { searchToolOrbit } from "@/lib/search";
 
 type FilterTab = "all" | CategorySlug;
@@ -31,7 +32,7 @@ export function ToolsDirectoryClient() {
         >
           <TabsList className="h-auto flex-wrap justify-start gap-1 bg-muted p-1">
             <TabsTrigger value="all" className="px-3 py-1.5 text-xs sm:text-sm">
-              All Tools (20)
+              All Tools ({TOOLS.length})
             </TabsTrigger>
             {CATEGORIES.map((category) => (
               <TabsTrigger

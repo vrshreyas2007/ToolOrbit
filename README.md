@@ -2,11 +2,11 @@
 
 **All your everyday tools in one orbit.**
 
-ToolOrbit is a fast, free, privacy-first suite of 20 browser-local online utilities built with Next.js (static export), TypeScript, Tailwind CSS, and shadcn/ui. All file processing and calculations run directly in the user's browser with zero server uploads and zero registration.
+ToolOrbit is a fast, free, privacy-first suite of 21 browser-local online utilities built with Next.js (static export), TypeScript, Tailwind CSS, and shadcn/ui. All file processing and calculations run directly in the user's browser with zero server uploads and zero registration.
 
-## Included Tools (20 Total)
+## Included Tools (21 Total)
 
-- **PDF Tools** (`pdf-lib`, `pdfjs-dist`, `jszip`): Merge PDF, Split PDF, JPG to PDF, Rotate PDF, PDF Page Extractor
+- **PDF Tools** (`pdf-lib`, `pdfjs-dist`, `jszip`): Compress PDF, Merge PDF, Split PDF, JPG to PDF, Rotate PDF, PDF Page Extractor
 - **Image Tools** (HTML5 Canvas, `jszip`): Image Compressor, Image Resizer, JPG to PNG, PNG to JPG, WebP Converter
 - **Calculators**: Age Calculator, Percentage Calculator, BMI Calculator, Discount Calculator, Unit Converter
 - **General Tools**: Word Counter, Text Case Converter, JSON Formatter, Secure Password Generator (Web Crypto API), QR Code Generator (`qrcode`)

@@ -2,79 +2,87 @@ import type { ToolSeoContentData } from "@/lib/tool-content-types";
 
 export const TOOL_CONTENT_B: Record<string, ToolSeoContentData> = {
   "image-compressor": {
-    seoTitle: "Compress Image to Exact KB Size (20KB, 50KB, 100KB+)",
+    seoTitle: "Compress Images to a Maximum File Size (20 KB–500 KB+)",
     seoDescription:
-      "Compress JPG, PNG, and WebP images in your browser using manual quality or target file-size presets (20 KB, 50 KB, 100 KB, 200 KB, 500 KB, or custom KB).",
+      "Compress JPG, PNG, and WebP images locally using manual quality or maximum file size presets (20 KB–500 KB or custom) in KB (1,000 bytes) or KiB (1,024 bytes).",
     overview:
-      "ToolOrbit's Image Compressor reduces JPG, PNG, and WebP file sizes locally inside your browser using HTML5 Canvas. Choose Manual Quality for direct slider control, or switch to Target File Size (20 KB, 50 KB, 100 KB, 200 KB, 500 KB, or a custom KB limit) to automatically balance encoding quality and—when needed—proportional dimensions to meet form or upload limits without leaving your device.",
+      "ToolOrbit's Image Compressor reduces JPG, PNG, and WebP file sizes locally inside your browser using HTML5 Canvas. Choose Manual Quality for direct slider control, or switch to Maximum File Size (20 KB, 50 KB, 100 KB, 200 KB, 500 KB, or a custom cap) and pick decimal KB (1,000 bytes) or binary KiB (1,024 bytes) units so outputs stay within portal upload limits without leaving your device.",
     howToSteps: [
       "Drop or select up to 20 JPG, PNG, or WebP images (30 MB maximum per file).",
-      "Choose Manual Quality (10%–100% slider) or Target File Size (pick 20 KB, 50 KB, 100 KB, 200 KB, 500 KB, or enter a custom KB limit) and select Keep Original, JPEG, or WebP.",
+      "Choose Manual Quality (10%–100% slider) or Maximum File Size (pick 20 KB–500 KB or a custom limit, and select KB [1,000 B] or KiB [1,024 B]), then pick Keep Original, JPEG, or WebP.",
       "Review each file's resulting size, percentage saved, and output dimensions, then download individually or click Download All (.zip).",
     ],
     examples: [
       {
-        title: "Compress a passport or application photo under 50 KB",
-        input: "portrait-photo.jpg (1.4 MB, 1800×2400 px), Target File Size: 50 KB, Format: JPEG",
-        output: "portrait-photo-compressed.jpg (under 50 KB, with quality and dimensions adjusted automatically)",
+        title: "Keep an application photo under a 50 KB maximum file size",
+        input:
+          "portrait-photo.jpg (1.4 MB, 1800×2400 px), Maximum File Size: 50 KB (50,000 bytes), Format: JPEG",
+        output:
+          "portrait-photo-compressed.jpg (under 50 KB, with quality and dimensions adjusted automatically)",
       },
       {
-        title: "Meet a 100 KB portal limit for a product photo or screenshot",
-        input: "product-shot.png (2.2 MB, 1920×1080 px), Target File Size: 100 KB, Format: WebP",
-        output: "product-shot-compressed.webp (under 100 KB while preserving full or high resolution)",
+        title: "Meet a 100 KiB portal limit for a product photo or screenshot",
+        input:
+          "product-shot.png (2.2 MB, 1920×1080 px), Maximum File Size: 100 KiB (102,400 bytes), Format: WebP",
+        output:
+          "product-shot-compressed.webp (at or below 100 KiB while preserving high resolution)",
       },
     ],
     assumptions: [
-      "Supports JPG/JPEG, PNG, and WebP inputs up to 30 MB per file (20 files per batch), with custom target sizes from 1 KB to 30,720 KB.",
-      "In Target File Size mode, the compressor first optimizes quality at your original resolution and only scales dimensions proportionally if quality alone cannot reach the target.",
-      "PNG output from HTML5 Canvas is lossless, so switching to JPEG or WebP is strongly recommended when targeting small KB limits.",
+      "Supports JPG/JPEG, PNG, and WebP inputs up to 30 MB per file (20 files per batch), with Maximum File Size targets in decimal KB (1,000 bytes) or binary KiB (1,024 bytes).",
+      "KB (1,000 bytes) matches SI metric units used by macOS and many web upload forms, while KiB (1,024 bytes) matches binary IEC units used by Windows Explorer's traditional KB readout.",
+      "In Maximum File Size mode, the compressor optimizes encoding quality at your original resolution first and only scales dimensions proportionally if quality alone cannot stay under the cap.",
     ],
     limitations: [
-      "Extremely small custom targets (such as 1 KB–5 KB on high-detail photos) may be unachievable without shrinking below the 32 px practical floor; when a target cannot be met, the closest achievable result is shown with a clear notice.",
-      "EXIF, IPTC, and color-profile metadata are stripped when the browser re-encodes an image through HTML5 Canvas.",
+      "Extremely small custom maximums (such as 1 KB–5 KB on detailed photos) may be unachievable above the 32 px practical floor; when a cap cannot be met, the closest achievable result is shown with a clear notice.",
+      "PNG output from HTML5 Canvas is lossless, so switching Output Format to JPEG or WebP is recommended when targeting small maximum file sizes; EXIF and ICC metadata are also stripped during Canvas re-encoding.",
       "Already heavily compressed JPEGs may show little size reduction—or slightly increase in bytes—if Manual Quality is set to 95%–100%.",
     ],
     faqs: [
       {
-        question: "How does Target File Size mode keep my image looking sharp?",
+        question: "What is the difference between KB (1,000 bytes) and KiB (1,024 bytes)?",
         answer:
-          "It searches for the highest encoding quality that fits inside your KB limit at full original dimensions first. Only when quality reduction alone cannot reach the target does it proportionally scale down width and height.",
+          "Decimal KB equals 1,000 bytes per kilobyte (used by SI standards, macOS, and many web forms), whereas binary KiB equals 1,024 bytes per kibibyte (matching Windows file properties). Switching between KB and KiB lets you match the exact unit your upload portal checks.",
       },
       {
-        question: "Why couldn't a PNG image reach 20 KB or 50 KB with Keep Original selected?",
+        question: "Why couldn't a PNG image fit under a 20 KB or 50 KB maximum file size?",
         answer:
-          "Browser Canvas exports PNG as a lossless format, so it cannot apply lossy compression to shrink bytes. Switching the Output Format to JPEG or WebP lets the compressor meet tight KB limits at much larger dimensions.",
+          "Browser Canvas exports PNG as a lossless format, so it cannot apply lossy compression to shrink bytes. Switching the Output Format to JPEG or WebP lets the compressor meet tight maximum file size limits at much larger dimensions.",
       },
       {
-        question: "Are my photos uploaded to ToolOrbit servers during compression?",
+        question: "How does Maximum File Size mode preserve sharpness, and are photos uploaded?",
         answer:
-          "No. All decoding, binary-search quality optimization, Canvas resizing, and ZIP packaging run locally inside your browser tab.",
+          "It searches for the highest encoding quality that stays at or below your cap at full original dimensions first, only scaling width and height down if needed. All processing and ZIP packaging run locally inside your browser tab.",
       },
     ],
-    relatedSlugs: ["image-resizer", "webp-converter", "jpg-to-pdf"],
+    relatedSlugs: ["image-resizer", "webp-converter", "compress-pdf"],
   },
 
   "image-resizer": {
-    seoTitle: "Online Image Resizer by Exact Pixels or Percentage",
+    seoTitle: "Image Resizer — Resize by Exact Pixels, Presets & Percentage",
     seoDescription:
-      "Resize JPG, PNG, WebP, GIF, and BMP images locally with exact pixel inputs, aspect ratio lock, and 25%–150% presets right in your browser.",
+      "Resize JPG, PNG, WebP, GIF, and BMP images locally with exact pixel inputs, aspect ratio lock, common dimension presets, and 25%–150% scaling in your browser.",
     overview:
-      "ToolOrbit's Image Resizer scales images to exact pixel dimensions or percentage presets locally using HTML5 Canvas high-quality resampling. As you adjust width, height, aspect-ratio lock, or output format, the browser renders an updated preview and reports the resulting file size right away. Everything stays inside your browser memory without uploading source artwork or photos.",
+      "ToolOrbit's Image Resizer scales images to exact pixel dimensions, common dimension presets, or percentage presets locally using HTML5 Canvas high-quality resampling. As you adjust width, height, aspect-ratio lock, or output format, the browser renders an updated preview and reports the resulting file size right away. Everything stays inside your browser memory without uploading source artwork or photos.",
     howToSteps: [
       "Drop or choose a JPG, PNG, WebP, GIF, or BMP image (up to 30 MB) to read its original pixel dimensions.",
-      "Type new Width (px) and Height (px) values—keeping Aspect Ratio Locked or toggling it off—or click a Percentage Preset (25%, 50%, 75%, or 150%).",
+      "Pick a common dimension preset (such as HD, Full HD, or square social dimensions), enter custom Width (px) and Height (px) values with Aspect Ratio Locked or Unlocked, or click a Percentage Preset (25%, 50%, 75%, or 150%).",
       "Pick an Output Format (Original, PNG, JPEG, or WebP) and quality slider value if applicable, then click Download Resized Image.",
     ],
     examples: [
       {
-        title: "Scale a 4K wallpaper down to HD width",
-        input: "landscape.jpg (3840×2160 px), Aspect Ratio Locked, Width set to 1920 px, Format: Original",
-        output: "landscape-1920x1080.jpg (1920×1080 px) with proportional height calculated automatically",
+        title: "Scale a 4K wallpaper down using a Full HD dimension preset",
+        input:
+          "landscape.jpg (3840×2160 px), Common Preset: 1920×1080 (Full HD) or Width set to 1920 px with Aspect Ratio Locked",
+        output:
+          "landscape-1920x1080.jpg (1920×1080 px) ready for web banners or slides",
       },
       {
-        title: "Create a half-size WebP thumbnail from a PNG graphic",
-        input: "app-mockup.png (1200×900 px), 50% preset clicked, Output Format set to WebP at 90% quality",
-        output: "app-mockup-600x450.webp (600×450 px) ready for lightweight web embedding",
+        title: "Resize a graphic using square preset or 50% percentage scaling",
+        input:
+          "app-mockup.png (1200×900 px), 50% preset (or 1080×1080 social preset), Output Format set to WebP at 90% quality",
+        output:
+          "app-mockup-600x450.webp (600×450 px) ready for lightweight web embedding",
       },
     ],
     assumptions: [
@@ -267,32 +275,36 @@ export const TOOL_CONTENT_B: Record<string, ToolSeoContentData> = {
   },
 
   "merge-pdf": {
-    seoTitle: "Merge Multiple PDF Files into One Document Locally",
+    seoTitle: "Merge PDF Online — Combine & Reorder PDFs With Custom Filename",
     seoDescription:
-      "Combine two or more PDF files in your chosen order directly in your browser using pdf-lib. Preview page counts, reorder documents, and download privately.",
+      "Merge PDF online directly in your browser using pdf-lib. Preview page counts, reorder PDF documents, enter a custom output filename, and download privately.",
     overview:
-      "ToolOrbit's Merge PDF tool joins multiple PDF documents into a single file directly inside your browser using `pdf-lib`. Each file is parsed locally in memory so you can verify page counts, arrange documents in the exact top-to-bottom sequence you want, and export a combined PDF without sending contracts, invoices, or personal records to any server.",
+      "ToolOrbit's Merge PDF Online tool joins multiple PDF documents into a single file directly inside your browser using `pdf-lib`. Each file is parsed locally in memory so you can verify page counts, reorder documents from top to bottom, set a custom output filename, and export a combined PDF without sending contracts, invoices, or personal records to any server.",
     howToSteps: [
       "Drop or choose at least two PDF files (up to 50 MB each) into the upload zone.",
-      "Review the file list and use the Up, Down, and Remove buttons to arrange your PDFs from top to bottom.",
+      "Review page counts, reorder your PDFs from top to bottom using the Up, Down, or Remove controls, and enter an optional custom output filename.",
       "Click Merge PDF to assemble the combined document locally and trigger an instant download.",
     ],
     examples: [
       {
-        title: "Combine monthly receipts into a single expense report",
-        input: "cover-sheet.pdf (1 page), hotel-bill.pdf (2 pages), flight-receipt.pdf (1 page)",
-        output: "cover-sheet-merged.pdf (4 pages total) ordered sequentially",
+        title: "Combine monthly receipts with a custom output filename",
+        input:
+          "cover-sheet.pdf (1 page), hotel-bill.pdf (2 pages), flight-receipt.pdf (1 page) · Output filename: q1-expense-report.pdf",
+        output:
+          "q1-expense-report.pdf (4 pages total) combined in exact top-to-bottom order",
       },
       {
-        title: "Assemble a client proposal packet",
-        input: "proposal-overview.pdf (6 pages) + pricing-appendix.pdf (3 pages), reordered with Up/Down controls",
-        output: "proposal-overview-merged.pdf (9 pages) created locally in seconds",
+        title: "Reorder and assemble a client proposal packet",
+        input:
+          "pricing-appendix.pdf (3 pages) moved below proposal-overview.pdf (6 pages) · Output filename: acme-proposal-final.pdf",
+        output:
+          "acme-proposal-final.pdf (9 pages) created locally without uploading",
       },
     ],
     assumptions: [
       "Accepts standard PDF files up to 50 MB per file; requires at least 2 files to merge.",
       "Pages are copied in order with their original dimensions, vector text, and embedded graphics preserved by pdf-lib.",
-      "Output filenames default to the first file's base name with a -merged.pdf suffix.",
+      "You can specify a custom output filename before merging (defaulting to the first file's base name with a -merged.pdf suffix).",
     ],
     limitations: [
       "Password-protected or encrypted PDFs cannot be loaded or merged until you unlock them first.",
@@ -316,7 +328,7 @@ export const TOOL_CONTENT_B: Record<string, ToolSeoContentData> = {
           "No. `pdf-lib` copies the underlying PDF page objects directly rather than rasterizing them, so vector text and original image resolution stay intact.",
       },
     ],
-    relatedSlugs: ["split-pdf", "pdf-page-extractor", "jpg-to-pdf"],
+    relatedSlugs: ["compress-pdf", "split-pdf", "pdf-page-extractor"],
   },
 
   "split-pdf": {
@@ -373,32 +385,36 @@ export const TOOL_CONTENT_B: Record<string, ToolSeoContentData> = {
   },
 
   "jpg-to-pdf": {
-    seoTitle: "Convert JPG and PNG Images to a Multi-Page PDF",
+    seoTitle: "JPG to PDF Converter — Page Sizes, Orientation & Margins",
     seoDescription:
-      "Turn JPG and PNG images into a multi-page PDF locally in your browser. Reorder images, pick A4, Letter, or Fit-to-Image sizing, and download instantly.",
+      "Convert JPG and PNG images into a multi-page PDF locally in your browser. Reorder images, pick A4, Letter, or Fit sizing, choose None, Small, or Normal margins, and download.",
     overview:
-      "ToolOrbit's JPG to PDF converter turns one or more JPG or PNG images into a clean, print-ready PDF directly in your browser using `pdf-lib` (with HTML5 Canvas fallback if an image needs JPEG normalization). You can reorder images, select A4, Letter, or Fit to Image page sizing, switch between Portrait and Landscape orientation, and download the generated PDF without uploading files.",
+      "ToolOrbit's JPG to PDF converter turns one or more JPG or PNG images into a clean, print-ready PDF directly in your browser using `pdf-lib` (with HTML5 Canvas fallback if an image needs JPEG normalization). You can reorder images, select A4, Letter, or Fit to Image page sizing, switch Portrait or Landscape orientation, pick None, Small, or Normal page margins, and download without uploading files.",
     howToSteps: [
       "Drop or choose one or more JPG, JPEG, or PNG images (up to 50 MB each) into the dropzone.",
-      "Choose your Page Size (Fit to Image, A4, or Letter) and Orientation (Portrait or Landscape when using A4 or Letter).",
+      "Choose your Page Size (Fit to Image, A4, or Letter), Orientation (Portrait or Landscape), and Page Margins (None, Small, or Normal).",
       "Reorder images using the Up and Down buttons, then click Convert to PDF to build and download your document.",
     ],
     examples: [
       {
-        title: "Turn phone photos of receipts into an A4 PDF",
-        input: "3 JPG receipt photos, Page Size: A4, Orientation: Portrait",
-        output: "toolorbit-images.pdf with 3 A4 portrait pages, each image centered and scaled inside 24 pt margins",
+        title: "Turn receipt photos into an A4 PDF with Normal margins",
+        input:
+          "3 JPG receipt photos, Page Size: A4, Orientation: Portrait, Page Margins: Normal",
+        output:
+          "toolorbit-images.pdf with 3 A4 portrait pages, each receipt centered inside clean print margins",
       },
       {
-        title: "Export a single PNG design mock at exact image dimensions",
-        input: "wireframe-screen.png (1440×900 px), Page Size: Fit to Image",
-        output: "wireframe-screen.pdf (1 page sized directly to 1440×900 points with zero extra margins)",
+        title: "Export full-bleed photos or PNG mocks with Small or None margins",
+        input:
+          "wireframe-screen.png (1440×900 px), Page Size: A4 Landscape (Margin: None) or Fit to Image",
+        output:
+          "wireframe-screen.pdf sized cleanly edge-to-edge without extra white borders",
       },
     ],
     assumptions: [
       "Accepts JPG, JPEG, and PNG files up to 50 MB each.",
       "Supports three page sizing modes: Fit to Image (matches each image's pixel dimensions), A4 (210 × 297 mm), and US Letter (8.5 × 11 in) with Portrait or Landscape orientation.",
-      "A4 and Letter pages automatically center each image proportionally inside balanced margins without cropping.",
+      "A4 and Letter pages support None, Small, and Normal margin presets, centering each image proportionally without cropping.",
     ],
     limitations: [
       "Embedding dozens of multi-megabyte camera photos at once increases browser RAM usage and produces a proportionally large PDF.",
@@ -529,5 +545,62 @@ export const TOOL_CONTENT_B: Record<string, ToolSeoContentData> = {
       },
     ],
     relatedSlugs: ["split-pdf", "merge-pdf", "rotate-pdf"],
+  },
+
+  "compress-pdf": {
+    seoTitle: "Compress PDF Online — Reduce PDF Size Locally in Your Browser",
+    seoDescription:
+      "Compress PDF files locally in your browser with 3 compression levels. Optimize embedded JPEG images while keeping searchable text and structure, plus optional page rasterization.",
+    overview:
+      "ToolOrbit's Compress PDF tool shrinks oversized PDFs directly inside your browser without uploading sensitive documents. Choose from three compression levels (Light, Recommended, or Strong) to recompress embedded JPEG image streams in place while preserving selectable text, fonts, links, and document structure—or enable the optional page rasterization fallback when scanned or graphics-heavy PDFs need deeper reduction.",
+    howToSteps: [
+      "Drop or select a PDF file (up to 50 MB) to inspect its original file size and page count.",
+      "Pick one of the three compression levels (Light, Recommended, or Strong) and optionally enable the page rasterization fallback for stubborn scanned or vector-heavy PDFs.",
+      "Click Compress PDF to process locally, review the before/after byte savings, and download your smaller PDF.",
+    ],
+    examples: [
+      {
+        title: "Shrink a photo-heavy report while keeping text selectable",
+        input:
+          "site-inspection-report.pdf (12.4 MB, 14 pages with embedded photos), Level: Recommended (in-place JPEG optimization)",
+        output:
+          "site-inspection-report-compressed.pdf (~3.8 MB) with searchable text, links, and page structure preserved",
+      },
+      {
+        title: "Reduce a flat scanned PDF using page rasterization fallback",
+        input:
+          "scanned-manual.pdf (18.2 MB, uncompressed scans), Level: Strong + Page Rasterization Fallback enabled",
+        output:
+          "scanned-manual-compressed.pdf (~2.9 MB) compact enough for email attachments and portal upload caps",
+      },
+    ],
+    assumptions: [
+      "Accepts one standard PDF file up to 50 MB at a time and runs all image decoding, re-encoding, and PDF reconstruction locally in browser memory.",
+      "By default, in-place JPEG optimization targets embedded raster JPEG streams and strips redundant object overhead while leaving vector text, fonts, and document structure intact.",
+      "Three preset levels (Light, Recommended, Strong) balance image quality and resolution scaling; enabling the optional page rasterization fallback renders pages via pdfjs-dist and rebuilds them as compressed JPEG pages.",
+    ],
+    limitations: [
+      "Text-only PDFs or files whose images are already heavily compressed may see minimal byte savings from lossless-structure / in-place JPEG optimization alone.",
+      "Enabling the optional page rasterization fallback flattens selectable text, hyperlinks, and form fields into rasterized page images to achieve maximum size reduction.",
+      "Password-protected or encrypted PDFs cannot be compressed until unlocked, and very large multi-hundred-page files can consume significant browser tab RAM.",
+    ],
+    faqs: [
+      {
+        question: "Does Compress PDF keep my text searchable and selectable?",
+        answer:
+          "Yes, by default. In-place optimization only recompresses embedded JPEG images and cleans up PDF structure, leaving fonts, selectable text, and links untouched. Only the optional page rasterization fallback converts pages into flat images.",
+      },
+      {
+        question: "When should I turn on the optional page rasterization fallback?",
+        answer:
+          "Use it when in-place optimization barely reduces a PDF's size—for example, scanned PDFs stored with non-JPEG image encodings, dense vector illustrations, or CAD exports—and you prioritize smaller file size over selectable text.",
+      },
+      {
+        question: "Are my PDFs uploaded to a server to be compressed?",
+        answer:
+          "No. Compression runs completely inside your browser using JavaScript/Canvas and `pdf-lib` (plus `pdfjs-dist` if rasterization fallback is enabled), so private contracts and records stay on your device.",
+      },
+    ],
+    relatedSlugs: ["merge-pdf", "split-pdf", "image-compressor"],
   },
 };
