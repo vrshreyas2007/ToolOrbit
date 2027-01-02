@@ -6,7 +6,9 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "postbuild": "node scripts/indexnow.mjs prepare",
+    "indexnow": "node scripts/indexnow.mjs submit"
   },
   "dependencies": {
     "@types/qrcode": "^1.5.6",

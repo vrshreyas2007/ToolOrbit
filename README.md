@@ -56,3 +56,15 @@ Deploy the static `out/` directory on **Cloudflare Pages** (Free tier):
 1. Set `NEXT_PUBLIC_SITE_URL` to your final domain (e.g. `https://toolorbit.example`) in Cloudflare Pages Environment Variables.
 2. Set `NEXT_PUBLIC_CONTACT_EMAIL` and review `/privacy-policy` and `/terms-of-service` (add governing jurisdiction if required).
 3. Keep `NEXT_PUBLIC_ADSENSE_ENABLED=false` until your site is live, approved for AdSense, and paired with any required regional consent mechanism.
+
+## IndexNow (Bing and participating search engines)
+
+Set a randomly generated 32-character hexadecimal `INDEXNOW_KEY` in Cloudflare Pages production build environment variables. Do not commit the key to this public repository. A successful `npm run build` automatically writes its verification file to the static export root. Builds without a key skip this step.
+
+After production deployment, set the same environment variable in your shell. Submit only canonical URLs that were added, changed, or removed, for example:
+
+```bash
+npm run indexnow -- / /changed-tool-path
+````
+
+The command checks that the live key file is correct before notifying IndexNow. HTTP 200 or 202 acknowledges receipt; it does not guarantee indexing. Do not resubmit unchanged pages or automate repeated blanket submissions. Google Search Console remains separate.
